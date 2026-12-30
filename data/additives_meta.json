@@ -1,0 +1,602 @@
+{
+  "meta": {
+    "proje": "Rumen Mikrobiyomu Modülasyonu ve Metan Azaltma Odaklı Akıllı Besleme Optimizasyon Sistemi",
+    "dosya": "additives_meta.json",
+    "versiyon": "1.2.0",
+    "guncelleme_tarihi": "2026-12-25",
+    "hedef_kullanici": "Zooteknistler, veteriner hekimler ve ruminant yem besleme uzmanları",
+    "referans_doviz_kuru": {
+      "parite": "USD/TRY",
+      "deger": 51.51,
+      "tarih": "2026-12-24/25",
+      "kaynak": "TCMB gösterge döviz satış kuru"
+    },
+    "metodoloji_notu": "Tüm etki katsayıları hakemli meta-analizler ve in vivo çalışmalardan alınmıştır. Birimler açıkça KM bazlı (DM basis: mg/kg KM, g/kg KM) veya hayvan/gün bazlı (g/baş/gün, CFU/baş/gün, USD/TL baş/gün) olarak etiketlenmiştir. Hristov vd. (2025, J. Dairy Sci.) uyarınca birden fazla katkının kombine etkileri basitçe toplanabilir (additive) varsayılmamalıdır."
+  },
+  "coklu_katki_kurali": {
+    "formul_adi": "carpimsal_alt_toplamsal_model",
+    "formul": "R_toplam = 1 - prod(1 - r_i)",
+    "degisken_tanimi": "r_i = ch4_azalma_yuzde_i / 100 (0 <= r_i < 1); net_azalma_yuzde = R_toplam * 100",
+    "maks_es_zamanli_katki": 2,
+    "ayni_ana_grup_cift_secim_yasak": true,
+    "dogrulama_durumu": "senaryo_varsayimi_deneysel_kombinasyon_dogrulamasi_bekler",
+    "uygulama_notu": "Hristov vd. (2025) uyarınca birden fazla antimethanogenik yem katkısının eş zamanlı kullanımında basit toplama (r1 + r2) yerine çarpımsal alt-toplamsal formül uygulanır ve aynı anda en fazla 2 farklı ana gruptan katkı seçilebilir.",
+    "canli_maya_notu": "Saccharomyces cerevisiae doğrudan günlük CH4 üretimini azaltmadığından (r_uretim = 0.0), yalnızca dolaylı emisyon yoğunluğu (g CH4/kg ECM) ve SARA/pH koruma teriminde uygulanır.",
+    "ornek_hesaplama": "Ör. CT (%11.0, r1 = 0.11) + EO (%8.8, r2 = 0.088) => 1 - (1 - 0.11) * (1 - 0.088) = 0.18832 (%18.83; basit toplam %19.80 yerine)",
+    "kaynaklar": [
+      "Hristov et al. (2025), J. Dairy Sci. (Feed additives for methane mitigation: Recommendations for testing)",
+      "Kebreab et al. (2025), NRCS / Zenodo, doi:10.5281/zenodo.15776494"
+    ]
+  },
+  "katki_maddeleri": [
+    {
+      "id": "asparagopsis_kirmizi_deniz_yosunu",
+      "ana_grup_kodu": "asparagopsis",
+      "tr_ruhsatli": false,
+      "ad_tr": "Kırmızı Deniz Yosunu (Asparagopsis spp.)",
+      "bilimsel_ad_ve_etken": "Asparagopsis taxiformis / Asparagopsis armata — Etken madde: Bromoform (CHBr3)",
+      "etki_mekanizmasi": "Bromoform (CHBr3), rumen metanojenezinde metil-koenzim M redüktaz (MCR) enziminin kobalt (vitamin B12 / korrinoid) kofaktörüne bağlanarak metil transfer basamağını inhibe eder; hidrojeni propiyonat ve diğer alternatif yutaklara yönlendirir.",
+      "onerilen_dozaj": {
+        "min": 10.0,
+        "optimal": 14.7,
+        "maks": 25.0,
+        "birim": "mg CHBr3 / kg KM",
+        "uygulama_notu": "Süt sığırlarında pratik pencere 10–25 mg CHBr3/kg KM (~%0.2–0.5 organik madde [OM] katkısı, biyokütlenin CHBr3 içeriğine göre). Kebreab vd. (2025) meta-analiz ortalaması süt sığırlarında 14.7 mg/kg KM, besi sığırlarında 29.2 mg/kg KM, genel ort. 28.3 mg/kg KM'dir. Yağ taşıyıcılı formülasyon biyokütleye göre daha stabil ve etkindir."
+      },
+      "ch4_azalma_yuzde": {
+        "sut_varsayilan_model_degeri": 24.8,
+        "sut_varsayilan_model_kaynagi": "Kebreab et al. (2025), J. Dairy Sci., doi:10.3168/jds.2025-26960 (süt sığırı alt grubu ortalaması: %24.8 ± 2.47% SE)",
+        "uretim_gunluk_min_ort_maks": {
+          "min": 20.5,
+          "ort": 47.3,
+          "maks": 63.0,
+          "ort_kapsam_notu": "47.3% genel (süt+besi havuz) ortalamasıdır; süt sığırı optimizasyonunda kesinlikle sut_varsayilan_model_degeri (24.8%) kullanılmalıdır.",
+          "sut_ortalama_kebreab_2025": 24.8,
+          "sut_sd_veya_se": "± 2.47% (SE)",
+          "besi_ortalama_kebreab_2025": 61.2,
+          "besi_se": "± 5.22% (SE)"
+        },
+        "verim_g_kg_dmi_min_ort_maks": {
+          "min": 20.5,
+          "ort": 43.3,
+          "maks": 63.0,
+          "purba_2025_genel_ort_ve_ga95": "51.0% (95% GA: 37.0–63.0%; süt 42.0%, besi 62.0%; trim-and-fill: 44.0%)",
+          "almeida_2021_genel_ort_ve_ga95": "49.0% (95% GA: 30.0–69.0%)"
+        },
+        "yogunluk_sut_min_ort_maks": {
+          "min": 20.5,
+          "ort": 39.0,
+          "maks": 42.6
+        },
+        "sut_vs_besi_notu": "Yüksek nişastalı ve düşük NDF'li besi rasyonlarında etkinlik belirgin biçimde yüksektir; Kinley vd. (2020) ve Roque vd. (2021) besi denemelerinde %0.10–0.20 OM ile %40–98 ve >%80 azalma bildirilmiştir. Süt sığırlarında modelleme için muhafazakâr aralık %20.5–63.0 ve varsayılan süt modeli olarak sut_varsayilan_model_degeri (%24.8, Kebreab 2025 süt alt grubu) esas alınmalıdır."
+      },
+      "performans_etkileri": {
+        "dmi_etkisi_yuzde": "Süt sığırları: -6.45%; Besi sığırları: -3.26% (Kebreab vd., 2025). Roque vd. (2019, A. armata süt): %0.5 OM'de -10.8%, %1.0 OM'de -38.0%.",
+        "sut_verimi_etkisi_yuzde": "Süt sığırlarında ortalama -4.60% (Kebreab vd., 2025); yüksek dozlarda (%0.5–1.0 OM) belirgin verim kaybı.",
+        "fcr_yem_etkinligi_etkisi": "Besi sığırlarında düşük dozda (%0.10–0.20 OM) ADG +%22–26 ve FCR iyileşmesi bildirilmiştir (Kinley vd., 2020); sütte DMI düşüşü verim kaybıyla kısmen dengelenir.",
+        "sindirilebilirlik_etkisi": "Düşük-orta dozda toplam sindirim kanalı sindirilebilirliği genellikle korunur; yüksek dozda yem tüketimi düşüşü kaynaklı ikincil etkiler görülür."
+      },
+      "rumen_ph_ve_asidoz_etkisi": "Metanojenez blokajı rumende çözünmüş H2 kısmi basıncını artırır ve uçucu yağ asidi (UYA) profilini propiyonat lehine (düşük asetat:propiyonat) kaydırır. Doğrudan tamponlama etkisi yoktur; yüksek nişastalı rasyonlarda düşük rumen pH ve SARA izlemi zorunludur.",
+      "veteriner_guvenlik_sinirlari": {
+        "etkinlik_doz_araligi_mg_kg_km": [10.0, 25.0],
+        "sut_sigiri_pratik_ust_sinir_mg_kg_km": 25.0,
+        "deneysel_yuksek_doz_uyari_esigi_mg_kg_km": 30.0,
+        "doz_yanit_platosu_mg_kg_km": 49.81,
+        "doz_yanit_platosu_notu": "Toksikolojik güvenlik sınırı değil, segmentli doz-yanıt meta-analizinde (2025) azalan marjinal etki noktasıdır. >30–40 mg CHBr3/kg KM (veya ≥%0.5–1.0 OM) düzeyinde ciddi lezzet/DMI reddi, süt düşüşü ve kalıntı riski artar.",
+        "onayli_toksikolojik_ust_sinir": null,
+        "onayli_toksikolojik_ust_sinir_notu": "Türkiye (Tarım ve Orman Bakanlığı), AB (EFSA) ve ABD (FDA) süt sığırı ticari ruhsat ve onaylı toksikolojik üst sınırı bulunmadığından otomatik saha önerisine giremez.",
+        "toksisite_kalinti_riskleri": [
+          "Bromoform kalıntısı: Muizelaar vd. (2021) düşük/orta dozda 1. günde sütte 9.1–11 µg/L, yüksek dozda 9. günde 35 µg/L ve idrarda 10–148 µg/L bromoform tespit etmiştir (dışkı/dokuda <20 µg/kg).",
+          "Rumen mukozası patolojisi: Muizelaar vd. (2021) düşük hedef dozda dahi rumen duvarında mukozal enflamasyon ve papilla körelmesi gözlemlemiştir; Li vd. (2018) koyunlarda 5/12 granülomatöz/keratotik rumen lezyonu bildirmiştir.",
+          "İyot ve bromür yükü: Stefenoni vd. (2021) sütte iyot ve bromür artışı bildirmiştir; toplam rasyon iyot düzeyi NASEM (2021) maksimum tolere edilebilir sınır olan 50 mg/kg KM altında tutulmalıdır."
+        ],
+        "duzenleyici_durum": "AB (EFSA) ve ABD (FDA) süt sığırı ticari ruhsatlandırması henüz tamamlanmamıştır / kısıtlıdır; Türkiye'de T.C. Tarım ve Orman Bakanlığı ruhsatlı ticari yem katkısı değildir ve otomatik saha önerisine giremez (Tricarico vd., 2025)."
+      },
+      "maliyet_parametreleri": {
+        "gunluk_maliyet_usd_bas": {
+          "min": 0.75,
+          "ort": 1.13,
+          "maks": 1.50
+        },
+        "gunluk_maliyet_tl_bas_referans": {
+          "min": 38.63,
+          "ort": 58.21,
+          "maks": 77.27
+        },
+        "ekonomik_basabas_esigi_usd_bas": 0.20,
+        "ekonomik_basabas_esigi_tl_bas": 10.30,
+        "birim_fiyat_notu": "Uluslararası ön-ticari ölçek projeksiyonları (The Bullvine, 2025 / CH4 Global). Karbon kredisi desteği olmadan ekonomik başabaş eşiği <0.20 USD/baş/gün (<10.30 TL/baş/gün, 51.51 TL/USD).",
+        "maliyet_kaynak_tipi": "uluslararasi_on_ticari_projeksiyon_tr_satisi_yok",
+        "referans_kayitlari": {
+          "varsayilan": {
+            "referans_doz": 14.7,
+            "referans_doz_birimi": "mg CHBr3 / kg KM",
+            "referans_dmi_kg_gun": 22.5,
+            "aktif_madde_orani": null,
+            "gunluk_maliyet_tl": 58.21,
+            "fiyat_tarihi": "2026-12",
+            "fiyat_kaynagi_durumu": "tahmini_senaryo_referansi"
+          }
+        }
+      },
+      "kaynaklar": [
+        "Kebreab et al. (2025), J. Dairy Sci., doi:10.3168/jds.2025-26960",
+        "Purba & Sangsawad (2025), Vet. Sci., PMC12031153",
+        "Almeida et al. (2021), Anim. Nutr., PMC8556609",
+        "Muizelaar et al. (2021), Foods, PMC7998480",
+        "Roque et al. (2019), J. Clean. Prod. (A. armata dairy)",
+        "Roque et al. (2021), PLoS ONE, PMC7968649",
+        "Kinley et al. (2020), J. Clean. Prod. 259:120836",
+        "Stefenoni et al. (2021), J. Dairy Sci. 104(4):4157-4173",
+        "Tricarico et al. (2025), regulatory status review",
+        "NASEM (2021), Nutrient Requirements of Dairy Cattle (iodine MTL 50 mg/kg DM)"
+      ]
+    },
+    {
+      "id": "kondanse_tanenler_ct",
+      "ana_grup_kodu": "kondanse_tanen",
+      "tr_ruhsatli": true,
+      "ruhsat_kapsami": "kategori_bazli_tr_urun_ve_sus_onayi_gerekli",
+      "ad_tr": "Kondanse Tanenler (CT)",
+      "bilimsel_ad_ve_etken": "Proantosiyanidinler — Kaynaklar: Schinopsis lorentzii (Quebracho), Acacia mearnsii (Mimosa), Onobrychis viciifolia (Korunga)",
+      "etki_mekanizmasi": "Rumen metanojenleri ve protozoalar üzerinde doğrudan antimikrobiyal baskılama ve diyet protein/karbonhidratlarıyla kompleks oluşturarak fermentasyon kaynaklı H2 üretimini azaltma. Eş zamanlı olarak ruminal protein yıkılımını düşürerek NH3-N ve idrar azotu atılımını azaltır.",
+      "onerilen_dozaj": {
+        "min": 10.0,
+        "optimal": 15.0,
+        "maks": 30.0,
+        "birim": "g CT / kg KM",
+        "uygulama_notu": "Etkin aralık %1.0–3.0 KM (10–30 g/kg KM; Kebreab vd., 2025 NRCS/Zenodo 15776494). Güvenilir CH4 azalması genellikle >20 g/kg KM gerektirir (Jayanegara vd., 2012). Konsantre özüt formunda >12 g/kg KM üzerinde NDFD/OMD takibi önerilir (Orzuna-Orzuna vd., 2021). Doğrusal tahmin denklemi (Kebreab vd., 2025): CH4 Değişimi (%) = -10.3 - 0.001 × (Tanen Dozu [mg/kg KM] - 11542)."
+      },
+      "ch4_azalma_yuzde": {
+        "uretim_gunluk_min_ort_maks": {
+          "min": 4.0,
+          "ort": 11.0,
+          "maks": 22.0,
+          "orzuna_orzuna_2021_smd": -0.474
+        },
+        "verim_g_kg_dmi_min_ort_maks": {
+          "min": 4.0,
+          "ort": 10.9,
+          "maks": 22.0,
+          "purba_2025_genel_ort_ve_ga95": "13.5% (95% GA: 4.0–22.0%; süt 11.0%, besi 15.0%; trim-and-fill: 9.0%)",
+          "almeida_2021_genel_ort_ve_ga95": "10.0% (95% GA: 8.0–14.0%, fitokimyasalların %50'si tanen)",
+          "orzuna_orzuna_2021_smd": -0.408
+        },
+        "yogunluk_sut_min_ort_maks": {
+          "min": 4.0,
+          "ort": 11.0,
+          "maks": 14.0
+        },
+        "sut_vs_besi_notu": "Purba & Sangsawad (2025): süt sığırı ort. %11.0, besi sığırı ort. %15.0. Kebreab vd. (2025, Zenodo 15776494): besi sığırlarında ortalama %10.9 CH4 verimi azalması. Yanıt botanik kaynağa (quebracho, mimosa, korunga) ve molekül ağırlığına göre değişir."
+      },
+      "performans_etkileri": {
+        "dmi_etkisi_yuzde": "≤30 g/kg KM düzeyinde genel anlamlı değişim yok (p > 0.05; Orzuna-Orzuna vd., 2021; Almeida vd., 2021). >50–55 g/kg KM düzeyinde büzücü tat nedeniyle DMI düşer.",
+        "sut_verimi_etkisi_yuzde": "Düzeltilmiş süt verimi, süt yağı, süt proteini ve azot kullanım etkinliği değişmedi (p > 0.05; Herremans vd., 2020, 58 süt denemesi, ort. 9.5 g/kg KM). Rumen NH3-N -%16, MUN -%9, idrar N -%11 azaldı.",
+        "fcr_yem_etkinligi_etkisi": "Genel olarak değişmedi (p > 0.05; Orzuna-Orzuna vd., 2021). Besi sığırlarında monensin yerine 14.5 g/baş/gün ByProX kullanımında Gain:Feed 0.16 vs. 0.17 (p < 0.01; Bowman-Schnug vd., 2025).",
+        "sindirilebilirlik_etkisi": ">12 g/kg KM özüt dozunda DMD, OMD ve NDFD anlamlı düştü (Orzuna-Orzuna vd., 2021); Almeida vd. (2021) NDFd -%4.69; Herremans vd. (2020) görünür N sindirilebilirliği %61.51 vs. %66.17."
+      },
+      "rumen_ph_ve_asidoz_etkisi": "Rumen pH üzerinde genel anlamlı değişim yok (p > 0.05; Orzuna-Orzuna vd., 2021). Rumen propiyonatını artırır (SMD = +0.250), 1–5 g/kg KM düzeyinde bile baklagil köpüklü şişkinliğini (bloat) önler ve yüksek tane rasyonlarında günlük yem tüketimi dalgalanmasını (CV: %19.75 vs. %20.95) azaltarak SARA riskini dengelemeye yardımcı olur (Bowman-Schnug vd., 2025).",
+      "veteriner_guvenlik_sinirlari": {
+        "ust_sinir_degeri": 55.0,
+        "ust_sinir_birimi": "g CT / kg KM",
+        "sinir_tipi": "literatur_pratik_ust_esik_evrensel_toksisite_siniri_degil",
+        "konsantre_ozut_erken_uyari_esigi_g_kg_km": 12.0,
+        "konsantre_ozut_erken_uyari_notu": "Konsantre tanen özütü formunda (aktif CT vs. toplam özüt ayrımı zorunludur) >12 g/kg KM üzerinde DMD, OMD ve NDFD sindirilebilirlik düşüşü başlar (Orzuna-Orzuna vd., 2021).",
+        "toplam_diyet_ct_yuksek_risk_gostergesi_g_kg_km": 55.0,
+        "toplam_diyet_ct_yuksek_risk_notu": "Evrensel toksisite sınırı değil, toplam diyet kondanse tanen düzeyi için literatür kaynaklı yüksek risk göstergesidir (>50–55 g CT/kg KM'de büzücü tat, DMI baskılanması ve protein/NDF sindirim depresyonu).",
+        "toksisite_kalinti_riskleri": [
+          ">55 g CT/kg KM (Min vd., 2003; Aboagye & Beauchemin, 2019; Kebreab vd., 2025 ve Naumann vd., 2017 uyarı eşiği >50 g/kg KM) düzeyinde şiddetli yem alımı (DMI) baskılanması, protein/NDF sindirim depresyonu ve süt/canlı ağırlık kaybı oluşur.",
+          "Konsantre özüt formunda (aktif CT/özüt ayrımı gerekli) >12 g/kg KM üzerinde lif ve kuru madde sindirilebilirliğinde düşüş başlar (Orzuna-Orzuna vd., 2021).",
+          "Hidrolize olabilir tanenler (HT, ör. kestane) yüksek dozda rumende pirogallol/gallik asite hidrolize olup hepatotoksisite ve nefrotoksisite riski taşırken kondanse tanenler (CT) rumenden emilmez; optimizasyonda CT ve HT ayrımı zorunludur."
+        ],
+        "duzenleyici_durum": "Doğal bitki özütleri ve tanenli kaba yemler (korunga vb.) AB ve Türkiye'de yem hammaddesi/botanik katkı kapsamında kalıntı bekleme süresi olmadan kullanılabilmektedir. EFSA QPS / FDA GRAS veya AB kategori bilgisi doğrudan T.C. Tarım ve Orman Bakanlığı ürün ruhsatı yerine geçmez; sahada yalnızca Türkiye'de tescilli ticari ürün kullanılmalıdır."
+      },
+      "maliyet_parametreleri": {
+        "gunluk_maliyet_usd_bas": {
+          "min": 0.14,
+          "ort": 0.14,
+          "maks": 1.69
+        },
+        "gunluk_maliyet_tl_bas_referans": {
+          "min": 7.21,
+          "ort": 7.21,
+          "maks": 87.05
+        },
+        "birim_fiyat_notu": "Alt/referans bant: Düşük doz ticari quebracho–kestane tanen karışımı (Silvafeed ByProX, 14.5 g/baş/gün ≈ %0.15 KM; Bowman-Schnug vd., 2025, PMC11860350) için monensine kıyasla günlük ek maliyet +0.14 USD/baş/gün (+7.21 TL/baş/gün). Üst bant (1.69 USD/baş/gün = 87.05 TL/baş/gün): Önerilen üst CH4-azaltım dozunda (30 g CT/kg KM × 22.5 kg DMI = 0.675 kg/baş/gün; Kebreab vd., 2025) standart kırbaç (quebracho) tanen özütünün toptan teslim alt piyasa fiyatı 2.50 USD/kg (IndexBox, 11 Aralık 2026: 2.50–6.00 USD/kg; RSC Green Chemistry 2026 28:6284 endüstriyel kabuk tanen özütü asgari satış fiyatı 2.1 EUR/kg) baz alınarak hesaplanmıştır. Saf özüt yüksek dozda pahalı olduğundan Türkiye'de korunga (Onobrychis viciifolia) kaba yem entegrasyonu önerilir.",
+        "maliyet_kaynak_tipi": "ticari_dusuk_doz_deneme_farki_ve_endustriyel_ozut_ust_bant",
+        "referans_kayitlari": {
+          "saf_ozut": {
+            "referans_doz": 30.0,
+            "referans_doz_birimi": "g CT / kg KM",
+            "referans_dmi_kg_gun": 22.5,
+            "aktif_madde_orani": 1.0,
+            "gunluk_maliyet_tl": 87.05,
+            "fiyat_tarihi": "2026-12",
+            "fiyat_kaynagi_durumu": "dogrulanmis_aktif_madde_referansi",
+            "aktif_ct_dozuna_olceklenebilir": true
+          },
+          "ticari_karisim": {
+            "referans_doz": 14.5,
+            "referans_doz_birimi": "g ürün / baş / gün",
+            "referans_dmi_kg_gun": 22.5,
+            "aktif_madde_orani": null,
+            "gunluk_maliyet_tl": 7.21,
+            "fiyat_tarihi": "2026-12",
+            "fiyat_kaynagi_durumu": "tahmini_senaryo_referansi",
+            "maliyet_tipi": "monensin_karsilastirmali_ek_maliyet",
+            "aktif_ct_dozuna_olceklenebilir": false
+          }
+        }
+      },
+      "kaynaklar": [
+        "Orzuna-Orzuna et al. (2021), Sustainability 13(13):7410",
+        "Herremans et al. (2020), J. Anim. Physiol. Anim. Nutr. 104(5):1209-1218",
+        "Purba & Sangsawad (2025), Vet. Sci., PMC12031153",
+        "Almeida et al. (2021), Anim. Nutr., PMC8556609",
+        "Kebreab et al. (2025), NRCS Enteric Methane Synthesis Report, doi:10.5281/zenodo.15776494",
+        "Jayanegara et al. (2012), J. Anim. Physiol. Anim. Nutr. 96(3):365-375",
+        "Min et al. (2003), Anim. Feed Sci. Technol. 106:3-19",
+        "Aboagye & Beauchemin (2019), Animals 9(1):11",
+        "Naumann et al. (2017), Rev. Bras. Zootec. 46(12):929-949",
+        "Bowman-Schnug et al. (2025), Vet. Sci. 12(2):166, PMC11860350",
+        "IndexBox (2026), Quebracho Tannin Extract Market Report (11 Dec 2026: delivered bulk 2.50–6.00 USD/kg)",
+        "RSC Green Chemistry (2026), 28:6284 (industrial bark tannin extract minimum selling price 2.1 EUR/kg)"
+      ]
+    },
+    {
+      "id": "esansiyel_yag_karisimlari_eo",
+      "ana_grup_kodu": "esansiyel_yag",
+      "tr_ruhsatli": true,
+      "ruhsat_kapsami": "kategori_bazli_tr_urun_ve_sus_onayi_gerekli",
+      "ad_tr": "Esansiyel Yağ Karışımları (EO)",
+      "bilimsel_ad_ve_etken": "Standardize uçucu yağ karışımları (ör. Agolin Ruminant: kişniş tohumu yağı, öjenol, geranil asetat; timol, karvakrol, sinnamaldehit, anetol)",
+      "etki_mekanizmasi": "Lipofilik terpenoid ve fenilpropanoid bileşikler mikrobiyal hücre zarını bozarak H2 üreten Gram-pozitif bakterileri ve metanojenlerle simbiyotik yaşayan rumen protozoalarını (özellikle Isotricha ve Dasytricha; toplam protozoa -%17.4, Orzuna-Orzuna vd., 2022) baskılar; fermentasyonu propiyonata kaydırır.",
+      "onerilen_dozaj": {
+        "min": 40.0,
+        "optimal": 45.0,
+        "maks": 400.0,
+        "birim": "mg EO / kg KM",
+        "ticari_standart_doz": "1.0 g Agolin Ruminant / baş / gün (~44 mg/kg KM @ 22.5 kg DMI); >4 hafta adaptasyon zorunludur (Belanche vd., 2020).",
+        "uygulama_notu": "Khiaosa-ard & Zebeli (2013) düşük biyoaktif dozu <200 mg/kg KM, Orzuna-Orzuna vd. (2022) alt grup eşiğini ≤400 mg/kg KM (test aralığı 5–1200 mg/kg KM) olarak tanımlamıştır."
+      },
+      "ch4_azalma_yuzde": {
+        "uretim_gunluk_min_ort_maks": {
+          "min": 5.0,
+          "ort": 8.8,
+          "maks": 8.8,
+          "arndt_2022_genel_ort": 5.0,
+          "belanche_2020_agolin_sut": 8.8
+        },
+        "verim_g_kg_dmi_min_ort_maks": {
+          "min": 7.0,
+          "ort": 10.0,
+          "maks": 12.9,
+          "arndt_2022_genel_ort": 7.0,
+          "belanche_2020_agolin_sut": 12.9
+        },
+        "yogunluk_sut_min_ort_maks": {
+          "min": 5.0,
+          "ort": 9.9,
+          "maks": 9.9,
+          "belanche_2020_agolin_fpcm": 9.9
+        },
+        "sut_vs_besi_notu": "Süt sığırlarında standardize ticari karışım (Agolin, >4 hafta) ile anlamlı ve tutarlı azalma (%8.8–12.9; Belanche vd., 2020). Besi meta-analizinde (Orzuna-Orzuna vd., 2022) doğrudan CH4 çalışma sayısı azlığı nedeniyle istatistiksel anlamlılık görülmemiş, karbon ayak izi yem etkinliği üzerinden -%0.83 düşmüştür. Standardize olmayan tekli EO'larda rumen adaptasyonu nedeniyle etkinlik 0–%5 bandına düşebilir (Beauchemin vd., 2022; Lambo vd., 2024)."
+      },
+      "performans_etkileri": {
+        "dmi_etkisi_yuzde": "Süt sığırlarında değişmedi (p > 0.05; Belanche vd., 2020). Besi sığırlarında +0.209 kg/gün artış (p < 0.01; özellikle >90 gün ve >700 g/kg kesif rasyonda; Orzuna-Orzuna vd., 2022).",
+        "sut_verimi_etkisi_yuzde": "Süt verimi +%3.6, yağ ve protein düzeltilmiş süt (FPCM) +%4.1 (Belanche vd., 2020).",
+        "fcr_yem_etkinligi_etkisi": "Süt sığırlarında yem etkinliği +%4.4 (Belanche vd., 2020). Besi sığırlarında FE +0.004 kg/kg ve GCAA +0.087 kg/gün (Orzuna-Orzuna vd., 2022).",
+        "sindirilebilirlik_etkisi": "Besi meta-analizinde DMD, OMD, CPD ve NDFD değişmedi (p > 0.05), ADFD hafif azaldı (p < 0.05; protozoaların -%17.4 baskılanmasıyla ilişkili; Orzuna-Orzuna vd., 2022)."
+      },
+      "rumen_ph_ve_asidoz_etkisi": "Rumen pH nötr/değişmez (p > 0.05; Belanche vd., 2020; Orzuna-Orzuna vd., 2022). Plazma haptoglobini -39.67 µg/mL (p = 0.031) düşerek SARA ilişkili sistemik enflamasyonu azaltma potansiyeli gösterir. Yüksek tahıllı besi rasyonlarında karaciğer apsesi riski açısından dikkatli kullanılmalıdır (Torres vd., 2021).",
+      "veteriner_guvenlik_sinirlari": {
+        "ust_sinir_degeri": 400.0,
+        "ust_sinir_birimi": "mg EO / kg KM",
+        "sinir_tipi": "literatur_pratik_ust_esik_evrensel_toksisite_siniri_degil",
+        "in_vitro_toksisite_referansi": "200 mg/L kekik yağı veya 400 mg/L karvakrol (Calsamiglia vd., 2007); 250–750 mg/L aralığında selülolitik baskılanma riski.",
+        "toksisite_kalinti_riskleri": [
+          ">400–500 mg/kg KM düzeyinde geniş spektrumlu antimikrobiyal etki nedeniyle selülolitik bakteri ve toplam UYA (VFA) baskılanması ve asetat düşüş etkisinin kaybolması (Khiaosa-ard & Zebeli, 2013; Orzuna-Orzuna vd., 2022).",
+          "Yoğun aroma nedeniyle yem reddi ve özellikle sarımsak yağı kaynaklı et/süt duyusal tat değişikliği riski (Króliczewska vd., 2023).",
+          "Yüksek kesif yemli besi rasyonlarında karaciğer apsesi artışı riski (Torres vd., 2021)."
+        ],
+        "duzenleyici_durum": "AB'de botanik/aromatik yem katkısı ve bazı standardize karışımlar zooteknik katkı olarak ruhsatlıdır; kalıntı bekleme süresi gerektirmez. EFSA QPS / FDA GRAS veya AB kategori bilgisi doğrudan T.C. Tarım ve Orman Bakanlığı ürün ruhsatı yerine geçmez; sahada yalnızca Türkiye'de tescilli ticari ürün kullanılmalıdır."
+      },
+      "maliyet_parametreleri": {
+        "gunluk_maliyet_usd_bas": {
+          "min": 0.047,
+          "ort": 0.06,
+          "maks": 0.08
+        },
+        "gunluk_maliyet_tl_bas_referans": {
+          "min": 2.43,
+          "ort": 3.09,
+          "maks": 4.12
+        },
+        "birim_fiyat_notu": "Agolin Ruminant ticari referansı ~0.06 USD/baş/gün (~3.09 TL/baş/gün, Total Result 2025). Orzuna-Orzuna vd. (2022) literatür ortalaması 7.45 USD/kg (0.0021 USD/kg KM → 22.5 kg DMI için 0.047 USD/baş/gün ≈ 2.43 TL/baş/gün).",
+        "maliyet_kaynak_tipi": "uluslararasi_ticari_ve_meta_analiz_referansi",
+        "referans_kayitlari": {
+          "varsayilan": {
+            "referans_doz": 45.0,
+            "referans_doz_birimi": "mg EO / kg KM",
+            "referans_dmi_kg_gun": 22.5,
+            "aktif_madde_orani": null,
+            "gunluk_maliyet_tl": 3.09,
+            "fiyat_tarihi": "2026-12",
+            "fiyat_kaynagi_durumu": "tahmini_senaryo_referansi"
+          }
+        }
+      },
+      "kaynaklar": [
+        "Belanche et al. (2020), Animals 10(4):620, PMC7222807",
+        "Arndt et al. (2022), PNAS 119(20):e2111294119 (via PMC12124728)",
+        "Orzuna-Orzuna et al. (2022), Fermentation 8(6):254",
+        "Khiaosa-ard & Zebeli (2013), J. Anim. Sci. 91(4):1819-1830",
+        "Calsamiglia et al. (2007), J. Dairy Sci. 90(6):2580-2595",
+        "Króliczewska et al. (2023) & Torres et al. (2021) (via PMC12124728)",
+        "Beauchemin et al. (2022), J. Dairy Sci. 105:9297-9326"
+      ]
+    },
+    {
+      "id": "probiyotikler_ve_canli_maya",
+      "ana_grup_kodu": "probiyotik_canli_maya",
+      "tr_ruhsatli": true,
+      "ruhsat_kapsami": "kategori_bazli_tr_urun_ve_sus_onayi_gerekli",
+      "ad_tr": "Probiyotikler ve Canlı Maya",
+      "bilimsel_ad_ve_etken": "Saccharomyces cerevisiae (canlı maya/kültür) ve Çok Suşlu Bakteriyel Probiyotikler (DFM: Propionibacterium, Bacillus subtilis, Lactobacillus, Megasphaera elsdenii / redüktif asetojenler)",
+      "etki_mekanizmasi": "Canlı maya çözünmüş O2'yi tüketerek anaerob selülolitik ve laktat kullanan bakterileri destekler; dolaylı olarak yem etkinliğini iyileştirerek CH4 yoğunluğunu düşürür. Çok suşlu bakteriyel probiyotikler ise propiyonat ve asetojenez üzerinden H2 rekabeti ve bakteriyosinlerle doğrudan metanojenleri sınırlar.",
+      "alt_profiller": [
+        {
+          "id": "saccharomyces_cerevisiae_canli_maya",
+          "tr_ruhsatli": true,
+          "ruhsat_kapsami": "kategori_bazli_tr_urun_ve_sus_onayi_gerekli",
+          "ad_tr": "Canlı Maya ve Maya Kültürü (Saccharomyces cerevisiae)",
+          "bilimsel_ad_ve_etken": "Saccharomyces cerevisiae (ticari suşlar: CNCM I-1077, Sc 47, CNCM I-1026)",
+          "etki_mekanizmasi": "Rumendeki eser O2'yi temizleyerek katı anaerob selülolitik bakterileri (Fibrobacter succinogenes, Ruminococcus spp.) ve laktat kullanıcılarını (Megasphaera elsdenii, Selenomonas ruminantium) aktive eder; doğrudan metanojen inhibisyonundan ziyade yem etkinliği artışı ile dolaylı CH4 yoğunluğu düşüşü sağlar.",
+          "onerilen_dozaj": {
+            "min": 1.0,
+            "optimal": 5.0,
+            "maks": 10.0,
+            "birim": "g konsantre canlı maya / baş / gün (1×10^10 – 5×10^10 CFU/baş/gün)",
+            "uygulama_notu": "Konsantre suşlarda 1–10 g/baş/gün (Levucell SC 1 g, Actisaf Sc 47 5–10 g). Türkiye'de yaygın taşıyıcılı/kültür premiks formlarında (ör. Rumisacc) etiket dozu 10–50 g/baş/gün."
+          },
+          "ch4_azalma_yuzde": {
+            "uretim_gunluk_min_ort_maks": {
+              "min": 0.0,
+              "ort": 0.0,
+              "maks": 0.0,
+              "not": "Doğrudan günlük CH4 ve CH4/DMI üzerine istatistiksel anlamlı etki yok (p > 0.05; Darabighane vd., 2019)."
+            },
+            "verim_g_kg_dmi_min_ort_maks": {
+              "min": 0.0,
+              "ort": 0.0,
+              "maks": 0.0
+            },
+            "yogunluk_sut_min_ort_maks": {
+              "min": 0.0,
+              "ort": 3.5,
+              "maks": 5.0,
+              "not": "Verimlilik ve yem etkinliği artışı üzerinden dolaylı süt karbon ayak izi / CH4 yoğunluğu düşüşü: %2.9–5.0 (Actisaf Sc 47 LCA, 2024)."
+            },
+            "sut_vs_besi_notu": "Doğrudan metan inhibitörü değildir; birincil değeri SARA kontrolü, lif sindirimi ve dolaylı emisyon yoğunluğu (kg CO2e/kg FPCM) düşüşüdür."
+          },
+          "performans_etkileri": {
+            "dmi_etkisi_yuzde": "+0.44 g/kg CA (~+0.29 kg/gün @ 650 kg CA; Desnoyers vd., 2009). Isı stresinde +0.30 kg/gün (Darabighane vd., 2026).",
+            "sut_verimi_etkisi_yuzde": "+1.2 g/kg CA (~+0.78 kg/gün @ 650 kg CA) ve süt yağı +%0.05 eğilimi (Desnoyers vd., 2009). Maya kültüründe +1.18 kg/gün süt ve +1.61 kg/gün FCM (Poppy vd., 2012). Isı stresinde +0.75 kg/gün (Darabighane vd., 2026).",
+            "fcr_yem_etkinligi_etkisi": "Süt/DMI oranında ve karbon ayak izinde dolaylı %2.9–5.0 iyileşme (Actisaf Sc 47 LCA, 2024).",
+            "sindirilebilirlik_etkisi": "Toplam sindirim kanalı OM sindirilebilirliği +%0.8, toplam VFA +2.17 mM (Desnoyers vd., 2009)."
+          },
+          "rumen_ph_ve_asidoz_etkisi": "Güçlü SARA koruyucu etki: ortalama rumen pH +0.03 birim artar, laktik asit -0.9 mM düşme eğilimindedir (Desnoyers vd., 2009). Pozitif pH etkisi rasyondaki kesif yem oranı ve DMI arttıkça belirginleşir.",
+          "veteriner_guvenlik_sinirlari": {
+            "pratik_etkinlik_platosu": 1.0e11,
+            "ust_sinir_degeri": 1.0e11,
+            "cfu_per_gram_referans": 1.0e10,
+            "ust_sinir_degeri_g_bas_gun": 10.0,
+            "ust_sinir_birimi": "CFU / baş / gün (pratik etkinlik platosu)",
+            "sinir_tipi": "pratik_etkinlik_platosu",
+            "toksisite_kalinti_riskleri": [
+              "Kimyasal toksisite veya süt/et kalıntı riski yoktur.",
+              "Aşırı dozda (>10^11 CFU/baş/gün) ek fizyolojik fayda oluşmaz (toksisite sınırı değil, pratik etkinlik platosudur), yalnızca rasyon maliyeti yükselir."
+            ],
+            "duzenleyici_durum": "AB EFSA QPS (Qualified Presumption of Safety) ve ABD FDA GRAS statüsündedir; ancak bu onaylar doğrudan T.C. Tarım ve Orman Bakanlığı ürün ve suş ruhsatı yerine geçmez. Sahada yalnızca Türkiye'de tescilli ticari ürün/suş kullanılmalıdır."
+          },
+          "maliyet_parametreleri": {
+            "gunluk_maliyet_usd_bas": {
+              "min": 0.032,
+              "ort": 0.084,
+              "maks": 0.161
+            },
+            "gunluk_maliyet_tl_bas_referans": {
+              "min": 1.66,
+              "ort": 4.33,
+              "maks": 8.30
+            },
+            "birim_fiyat_notu": "Türkiye Aralık 2026 canlı maya premiksi (Pakmaya/İntegro Rumisacc 25 kg: 166 TL/kg → 10–50 g/gün = 1.66–8.30 TL/baş/gün, Trendyol Aralık 2026). Uluslararası konsantre canlı maya referansı (Levucell SC): 0.084 USD/baş/gün (~4.33 TL/baş/gün, Nutritech 2024).",
+            "maliyet_kaynak_tipi": "turkiye_perakende_aralik_2026_ve_uluslararasi_referans",
+            "referans_kayitlari": {
+              "varsayilan": {
+                "referans_doz": 5.0,
+                "referans_doz_birimi": "g konsantre canlı maya / baş / gün",
+                "referans_dmi_kg_gun": 22.5,
+                "aktif_madde_orani": null,
+                "gunluk_maliyet_tl": 4.33,
+                "fiyat_tarihi": "2026-12",
+                "fiyat_kaynagi_durumu": "tahmini_senaryo_referansi"
+              }
+            }
+          },
+          "kaynaklar": [
+            "Desnoyers et al. (2009), J. Dairy Sci. 92(4):1620-1632, PMID:19307644",
+            "Poppy et al. (2012), J. Dairy Sci. 95(10):6027-6041",
+            "Darabighane et al. (2019), Ital. J. Anim. Sci. 18(1):809-819",
+            "Darabighane et al. (2026), Animals 16(3):428",
+            "Actisaf Sc 47 LCA (2024), Animals 14(15):2202"
+          ]
+        },
+        {
+          "id": "cok_suslu_bakteriyel_probiyotikler_dfm",
+          "tr_ruhsatli": true,
+          "ruhsat_kapsami": "kategori_bazli_tr_urun_ve_sus_onayi_gerekli",
+          "ad_tr": "Çok Suşlu Bakteriyel Probiyotikler (DFM)",
+          "bilimsel_ad_ve_etken": "Çok suşlu bakteriyel DFM kombinasyonları (Propionibacterium spp., Bacillus subtilis, Lactobacillus spp., Megasphaera elsdenii / redüktif asetojen konsorsiyumları)",
+          "etki_mekanizmasi": "Hidrojen (H2) yutağı rekabeti (propiyonat üretimi ve redüktif asetojenez yoluyla H2'nin metanojenlerden uzaklaştırılması) ve bakteriyosin/organik asit aracılı metanojen baskılanması.",
+          "onerilen_dozaj": {
+            "min": 1.0e9,
+            "optimal": 5.0e9,
+            "maks": 5.0e10,
+            "birim": "CFU / baş / gün",
+            "uygulama_notu": "Ör. Propionibacterium 5×10^9 CFU/baş/gün (Vyas vd., 2014a,b); Bacillus subtilis 50 g/baş/gün (Jia vd., 2022). Uzun süreli düzenli uygulama CH4 azalma etkisini anlamlı biçimde güçlendirir (Ncho vd., 2024)."
+          },
+          "ch4_azalma_yuzde": {
+            "uretim_gunluk_min_ort_maks": {
+              "min": 0.0,
+              "ort": 8.5,
+              "maks": 13.0,
+              "kaynak_tipi": "secilmis_in_vivo_calisma_araligi_smd_donusumu_degil",
+              "kaynak_aciklama": "Yüzde aralığı (%0.0–13.0, ort. %8.5) Ncho vd. (2024) SMD değerlerinin matematiksel dönüşümü değildir; Vyas vd. (2014a,b) ve Jia vd. (2022) seçilmiş in vivo çalışmalarının özet aralığıdır.",
+              "ncho_2024_cok_suslu_smd": {
+                "ort": -0.36,
+                "ga95_alt": -0.62,
+                "ga95_ust": -0.11,
+                "p": 0.005
+              },
+              "ncho_2024_asetojen_propiyonat_smd": {
+                "ort": -0.71,
+                "ga95_alt": -1.04,
+                "ga95_ust": -0.36,
+                "p": 0.001
+              }
+            },
+            "verim_g_kg_dmi_min_ort_maks": {
+              "min": 0.0,
+              "ort": 8.5,
+              "maks": 13.0,
+              "kaynak_tipi": "secilmis_in_vivo_calisma_araligi_smd_donusumu_degil",
+              "sarker_2026_ornek_in_vivo": "B. subtilis -10.0% (Jia vd., 2022); Propionibacterium 70:30 kaba:kesif rasyonda -8.0% ila -13.0%, 10:90 rasyonda etkisiz (Vyas vd., 2014a,b)"
+            },
+            "yogunluk_sut_min_ort_maks": {
+              "min": 0.0,
+              "ort": 6.8,
+              "maks": 10.0
+            },
+            "sut_vs_besi_notu": "Ncho vd. (2024) 20 sığır çalışması (49 karşılaştırma): genel havuzda etki anlamsızken çok suşlu bakteriyel alt grup CH4'ü anlamlı düşürmüştür. Kaba yem oranı yüksek rasyonlarda Propionibacterium etkinliği daha yüksektir; uzun uygulama süresi CH4 üretimi (p = 0.001), verimi (p = 0.032) ve yoğunluğunu (p = 0.012) daha fazla azaltır."
+          },
+          "performans_etkileri": {
+            "dmi_etkisi_yuzde": "Genellikle nötr (anlamlı değişiklik yok).",
+            "sut_verimi_etkisi_yuzde": "Nötr ila hafif pozitif (%1–3, propiyonat öncülü artışı ve rumen stabilitesine bağlı).",
+            "fcr_yem_etkinligi_etkisi": "Nötr ila hafif iyileşme (%1–3); rasyon lif/nişasta dengesine ve kullanım süresine duyarlı.",
+            "sindirilebilirlik_etkisi": "Dengeli formülasyonlarda nötr ila hafif pozitif lif/KM sindirilebilirliği."
+          },
+          "rumen_ph_ve_asidoz_etkisi": "Laktat kullanıcı suşlar (Megasphaera elsdenii) laktik asidi propiyonata dönüştürerek SARA'yı önler. Buna karşın tek başına dengesiz laktik asit bakterisi (LAB) kullanımı yüksek nişastalı rasyonlarda laktat birikimi/asidoz riski yaratabileceğinden laktat kullanıcı suşlarla formüle edilmelidir.",
+          "veteriner_guvenlik_sinirlari": {
+            "pratik_etkinlik_platosu": 1.0e11,
+            "ust_sinir_degeri": 50000000000.0,
+            "ust_sinir_birimi": "CFU / baş / gün (önerilen maksimum kullanım dozu)",
+            "sinir_tipi": "onerilen_maksimum_kullanim_dozu",
+            "toksisite_kalinti_riskleri": [
+              "QPS/GRAS onaylı suşlarda kimyasal kalıntı riski yoktur; 10^11 CFU/baş/gün değeri toksisite sınırı değil pratik etkinlik platosudur.",
+              "Antimikrobiyal direnç (AMR) gen transfer riski: yalnızca EFSA (2018) rehberine göre AMR genleri negatif olduğu doğrulanmış suşlar kullanılmalıdır.",
+              "Dengesiz tek suşlu LAB kullanımında yüksek nişastalı rasyonlarda aşırı asitlenme riski."
+            ],
+            "duzenleyici_durum": "EFSA QPS / FDA GRAS onayı doğrudan T.C. Tarım ve Orman Bakanlığı ürün ve suş ruhsatı yerine geçmez; sahada yalnızca Türkiye mevzuatına göre onaylı suş ve ticari ürünler kullanılmalıdır. Yeni nesil metanotrof konsorsiyumları (ör. NC52PC) henüz Ar-Ge aşamasındadır."
+          },
+          "maliyet_parametreleri": {
+            "gunluk_maliyet_usd_bas": {
+              "min": 0.06,
+              "ort": 0.105,
+              "maks": 0.15
+            },
+            "gunluk_maliyet_tl_bas_referans": {
+              "min": 3.09,
+              "ort": 5.41,
+              "maks": 7.73
+            },
+            "birim_fiyat_notu": "Ticari ruminant DFM premiksleri için tipik referans bandı (~0.06–0.15 USD/baş/gün; 3.09–7.73 TL/baş/gün). Kesin maliyet suş sayısı, CFU garantisi ve kapsülleme teknolojisine göre değişir.",
+            "maliyet_kaynak_tipi": "ticari_premiks_referans_bandi",
+            "referans_kayitlari": {
+              "varsayilan": {
+                "referans_doz": 5.0e9,
+                "referans_doz_birimi": "CFU / baş / gün",
+                "referans_dmi_kg_gun": 22.5,
+                "aktif_madde_orani": null,
+                "gunluk_maliyet_tl": 5.41,
+                "fiyat_tarihi": "2026-12",
+                "fiyat_kaynagi_durumu": "tahmini_senaryo_referansi"
+              }
+            }
+          },
+          "kaynaklar": [
+            "Ncho et al. (2024), Animal 18(6):101180, PMID:38823282",
+            "Sarker et al. (2026), Transl. Anim. Sci. 10:txag170, PMC13730265",
+            "Jia et al. (2022) & Vyas et al. (2014a,b) (via Sarker et al., 2026)"
+          ]
+        }
+      ],
+      "onerilen_dozaj": {
+        "min": 1.0,
+        "optimal": 5.0,
+        "maks": 10.0,
+        "birim": "g konsantre canlı maya / baş / gün (veya 1×10^9–5×10^10 CFU/baş/gün bakteriyel DFM)",
+        "uygulama_notu": "Ayrıntılı dozaj ve etki profilleri alt_profiller dizisinde (4a: Saccharomyces cerevisiae, 4b: Çok suşlu bakteriyel DFM) ayrıştırılmıştır."
+      },
+      "ch4_azalma_yuzde": {
+        "uretim_gunluk_min_ort_maks": {
+          "min": 0.0,
+          "ort": 4.25,
+          "maks": 13.0
+        },
+        "verim_g_kg_dmi_min_ort_maks": {
+          "min": 0.0,
+          "ort": 4.25,
+          "maks": 13.0
+        },
+        "yogunluk_sut_min_ort_maks": {
+          "min": 0.0,
+          "ort": 5.0,
+          "maks": 10.0
+        },
+        "sut_vs_besi_notu": "Canlı maya doğrudan CH4 azaltmaz (%0), verimlilik yoluyla yoğunluğu %2.9–5.0 düşürür. Çok suşlu bakteriyel probiyotikler özellikle yüksek kaba yemli rasyonlarda %8.0–13.0'e kadar CH4/DMI düşüşü sağlayabilir."
+      },
+      "performans_etkileri": {
+        "dmi_etkisi_yuzde": "Canlı maya +0.44 g/kg CA (Desnoyers vd., 2009); bakteriyel DFM genellikle nötr.",
+        "sut_verimi_etkisi_yuzde": "Canlı maya +1.2 g/kg CA / +0.78 kg/gün (@650 kg) ve kültürde +1.18 kg/gün; bakteriyel DFM nötr ila +%1–3.",
+        "fcr_yem_etkinligi_etkisi": "Süt/DMI ve karbon ayak izinde dolaylı %2.9–5.0 iyileşme (canlı maya); bakteriyel DFM %1–3.",
+        "sindirilebilirlik_etkisi": "Canlı maya OM sindirilebilirliği +%0.8, toplam VFA +2.17 mM."
+      },
+      "rumen_ph_ve_asidoz_etkisi": "Canlı maya rumen pH +0.03 birim ve laktik asit -0.9 mM ile güçlü SARA koruması sağlar; M. elsdenii içeren DFM laktatı propiyonata çevirerek asidozu önler.",
+      "veteriner_guvenlik_sinirlari": {
+        "pratik_etkinlik_platosu": 1.0e11,
+        "ust_sinir_degeri": 1.0e11,
+        "ust_sinir_birimi": "CFU / baş / gün (pratik etkinlik platosu)",
+        "sinir_tipi": "pratik_etkinlik_platosu",
+        "toksisite_kalinti_riskleri": [
+          "QPS/GRAS onaylı suşlarda kalıntı riski yok; 10^11 CFU/baş/gün toksisite sınırı değil pratik etkinlik platosudur. Bakteriyel suşlarda AMR gen taşıyıcılığı negatif olmalıdır.",
+          "Yüksek nişastalı rasyonlarda dengesiz tek suşlu LAB laktik asit birikimine yol açabilir."
+        ],
+        "duzenleyici_durum": "EFSA QPS / FDA GRAS onayı doğrudan T.C. Tarım ve Orman Bakanlığı ürün ve suş ruhsatı yerine geçmez; sahada yalnızca Türkiye mevzuatına göre onaylı suş ve ticari ürünler kullanılmalıdır."
+      },
+      "maliyet_parametreleri": {
+        "gunluk_maliyet_usd_bas": {
+          "min": 0.032,
+          "ort": 0.084,
+          "maks": 0.161
+        },
+        "gunluk_maliyet_tl_bas_referans": {
+          "min": 1.66,
+          "ort": 4.33,
+          "maks": 8.30
+        },
+        "birim_fiyat_notu": "Canlı maya için Türkiye Aralık 2026 perakende (1.66–8.30 TL/baş/gün) ve uluslararası konsantre maya (0.084 USD/baş/gün) referansları; bakteriyel DFM bandı 3.09–7.73 TL/baş/gün.",
+        "maliyet_kaynak_tipi": "karma_tr_perakende_ve_uluslararasi_referans"
+      },
+      "kaynaklar": [
+        "Desnoyers et al. (2009), J. Dairy Sci. 92(4):1620-1632, PMID:19307644",
+        "Poppy et al. (2012), J. Dairy Sci. 95(10):6027-6041",
+        "Darabighane et al. (2019), Ital. J. Anim. Sci. 18(1):809-819",
+        "Darabighane et al. (2026), Animals 16(3):428",
+        "Actisaf Sc 47 LCA (2024), Animals 14(15):2202",
+        "Ncho et al. (2024), Animal 18(6):101180, PMID:38823282",
+        "Sarker et al. (2026), Transl. Anim. Sci. 10:txag170, PMC13730265"
+      ]
+    }
+  ]
+}

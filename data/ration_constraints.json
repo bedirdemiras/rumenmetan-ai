@@ -1,0 +1,263 @@
+{
+  "meta": {
+    "proje": "Rumen Mikrobiyomu Modülasyonu ve Metan Azaltma Odaklı Akıllı Besleme Optimizasyon Sistemi",
+    "dosya": "ration_constraints.json",
+    "versiyon": "1.2.0",
+    "guncelleme_tarihi": "2026-12-25",
+    "birincil_standartlar": [
+      "NASEM (2021) Nutrient Requirements of Dairy Cattle, 8th rev. ed.",
+      "NRC (2001) Nutrient Requirements of Dairy Cattle, 7th rev. ed.",
+      "Mertens (1997) J. Dairy Sci. 80:1463-1481",
+      "Zebeli et al. (2008) J. Dairy Sci. 91:2046-2056; Zebeli et al. (2012) J. Dairy Sci. 95:1041-1056",
+      "Plaizier et al. (2008) Vet. J. 176(1):32-43"
+    ]
+  },
+  "referans_hayvan": {
+    "irk_ve_tip": "Holstein-Friesian (Multipar, Parity = 1)",
+    "canli_agirlik_kg": 650.0,
+    "metabolik_agirlik_kg_075": 128.73,
+    "gunluk_sut_verimi_L": 30.0,
+    "sut_yogunlugu_kg_L": 1.03,
+    "gunluk_sut_verimi_kg": 30.90,
+    "sut_bilesimi": {
+      "yag_yuzde": 3.80,
+      "gercek_protein_yuzde": 3.20,
+      "laktoz_yuzde": 4.85
+    },
+    "ecm_kg_gun": 32.87,
+    "fcm_4_yuzde_kg_gun": 29.97,
+    "laktasyon_gunu_dim": 100,
+    "laktasyon_haftasi_wol": 14.3,
+    "vucut_kondisyon_skoru_bcs": 3.0,
+    "hesaplanan_gereksinimler": {
+      "nel_yasama_payi_mcal_gun_nasem_2021": 12.87,
+      "nel_yasama_payi_mcal_gun_nrc_2001": 10.30,
+      "nel_sut_birim_mcal_kg": 0.7318,
+      "nel_sut_toplam_mcal_gun": 22.61,
+      "nel_toplam_mcal_gun_nasem_2021": 35.49,
+      "me_toplam_mcal_gun_nasem_2021": 53.77,
+      "dmi_tahmini_kg_gun_nasem_2021": 22.88,
+      "dmi_tahmini_yuzde_ca_nasem_2021": 3.52,
+      "dmi_tahmini_kg_gun_nrc_2001": 22.86,
+      "hesaplama_denklemleri": {
+        "nel_maint_nasem": "0.10 × BW^0.75",
+        "nel_milk_nasem": "(9.29 × Fat + 5.85 × TrueProtein + 3.95 × Lactose) × milk_kg (ondalık oranlar)",
+        "me_to_nel_nasem": "NEL_DM = 0.66 × ME_DM => ME_req = NEL_req / 0.66",
+        "dmi_nasem_2021": "[(3.7 + 5.7×Parity) + 0.305×MilkE + 0.022×BW + (-0.689 - 1.87×Parity)×BCS] × [1 - (0.212 + 0.136×Parity)×exp(-0.053×DIM)] (de Souza vd., 2019)"
+      }
+    }
+  },
+  "rasyon_kisitlari": {
+    "dmi_kg_gun": {
+      "min": 20.5,
+      "hedef": 22.88,
+      "maks": 24.5,
+      "birim": "kg KM/gün",
+      "ca_orani_notu": "%3.15 – %3.77 canlı ağırlık (CA)",
+      "sert_kisit": true,
+      "klinik_gerekce": "Fiziksel rumen kapasitesi ve enerji/besin yoğunluğu dengesi; aşırı düşük DMI negatif enerji dengesine ve ketoza, aşırı yüksek tahmin ise pratik yem tüketim sapmasına yol açar.",
+      "kaynak": "NASEM (2021) Ch. 2 / de Souza et al. (2019); NRC (2001)"
+    },
+    "toplam_ndf_yuzde_km": {
+      "min": 28.0,
+      "mutlak_taban": 25.0,
+      "hedef_min": 30.0,
+      "hedef_maks": 35.0,
+      "maks": 38.0,
+      "birim": "% KM",
+      "sert_kisit": true,
+      "klinik_gerekce": "NASEM (2021) Tablo 21-1 (%25–33) mutlak alt sınır %25.0 (yalnızca fNDF ≥ %19 ve nişasta ≤ %26 ise). Maks %38.0 aşılırsa fiziksel doluluk nedeniyle DMI ve süt verimi kısıtlanır (Mertens, 1997).",
+      "kaynak": "NASEM (2021) Table 21-1; Mertens (1997)"
+    },
+    "kaba_yem_ndf_fndf_yuzde_km": {
+      "min": 19.0,
+      "hedef_min": 21.0,
+      "hedef_maks": 25.0,
+      "maks": 28.0,
+      "birim": "% KM",
+      "sert_kisit": true,
+      "klinik_gerekce": "Yeterli geviş getirme, tükürük bikarbonat tamponlaması ve rumen mat tabakasının korunması için kesif yem yan ürünü lifleri yerine kaba yem kaynaklı NDF esastır.",
+      "kaynak": "NASEM (2021) Table 21-1 (%19–25)"
+    },
+    "adf_yuzde_km": {
+      "min": 17.0,
+      "hedef_min": 19.0,
+      "hedef_maks": 22.0,
+      "maks": 25.0,
+      "birim": "% KM",
+      "sert_kisit": true,
+      "klinik_gerekce": "Lignoselülozik fraksiyon dengesi; düşük ADF süt yağı depresyonu (MFD) ve SARA riskini, yüksek ADF enerji sindirilebilirlik kaybını artırır.",
+      "kaynak": "NRC (2001); NASEM (2021)"
+    },
+    "pendf_1_18_yuzde_km": {
+      "min": 22.0,
+      "hedef_optimal": 31.2,
+      "maks": 35.0,
+      "birim": "% KM (1.18 mm elek üstü fiziksel etkili NDF)",
+      "sert_kisit": true,
+      "klinik_gerekce": "Mertens (1997) uyarınca ortalama rumen pH ≥ 6.0 ve süt yağı ≥ %3.4 için minimum %22 peNDF>1.18 gerekir. Zebeli vd. (2012) yüksek verimli süt sığırlarında SARA önleme optimumunu %31.2 peNDF>1.18 olarak belirlemiştir.",
+      "kaynak": "Mertens (1997) J. Dairy Sci. 80:1463; Zebeli et al. (2012) J. Dairy Sci. 95:1041"
+    },
+    "pendf_8_mm_yuzde_km": {
+      "min": 14.9,
+      "hedef_optimal": 18.5,
+      "maks": 22.0,
+      "birim": "% KM (Penn State Particle Separator 8 mm elek üstü)",
+      "sert_kisit": true,
+      "klinik_gerekce": "SARA riskini sınırlamak ve selektif yem seçme davranışını minimize ederek ruminal mat oluşumunu korumak için %14.9–18.5 peNDF>8 önerilir (2021 broken-line meta-analiz kırılma noktası: %13.66).",
+      "kaynak": "Zebeli et al. (2008, 2012); J. Dairy Sci. 104(7) SARA Meta-Analysis (2021)"
+    },
+    "nisasta_yuzde_km": {
+      "min": 18.0,
+      "hedef_min": 22.0,
+      "hedef_maks": 26.0,
+      "maks": 28.0,
+      "sert_tavan": 30.0,
+      "birim": "% KM",
+      "sert_kisit": true,
+      "klinik_gerekce": "NASEM (2021) Tablo 21-1 genel üst sınır %22–30'dur. Hızlı fermente olan arpa nişastası içeren Türkiye rasyonlarında SARA riskini önlemek için pratik üst sınır ≤ %26–28 (mutlak sert tavan %30) olarak uygulanmalıdır. 2021 SARA meta-analiz kırılma eşiği %18.33 nişasta üzeridir.",
+      "kaynak": "NASEM (2021) Table 21-1; J. Dairy Sci. 104(7) SARA Meta-Analysis (2021)"
+    },
+    "nfc_yuzde_km": {
+      "min": 32.0,
+      "hedef_min": 36.0,
+      "hedef_maks": 40.0,
+      "maks": 42.0,
+      "sara_kirilma_esigi": 37.5,
+      "birim": "% KM (Non-Fiber Carbohydrates)",
+      "sert_kisit": true,
+      "klinik_gerekce": "Kolay fermente edilebilir karbonhidrat üst sınırı; 2021 SARA broken-line analizinde %37.46 NFC üzerinde düşük rumen pH süresi hızla artmaktadır.",
+      "kaynak": "NRC (2001); J. Dairy Sci. 104(7) SARA Meta-Analysis (2021)"
+    },
+    "ham_yag_ee_yuzde_km": {
+      "min": 2.5,
+      "hedef_min": 3.0,
+      "hedef_maks": 5.0,
+      "maks": 6.0,
+      "mutlak_tavan_korunmus_dahil": 7.0,
+      "korunmamis_doymamis_ya_maks": 3.0,
+      "taze_inek_fa_maks": 5.0,
+      "birim": "% KM",
+      "sert_kisit": true,
+      "klinik_gerekce": "Bazal yemler ~%3 yağ içerir; ek yağlarla toplam %6–7 KM üzerine çıkıldığında selülolitik bakteriler baskılanır, lif sindirimi düşer, süt yağı depresyonu (MFD) ve DMI azalması gelişir. Erken laktasyonda <%5–6 önerilir.",
+      "kaynak": "NRC (2001); NASEM (2021) Ch. 4; Palmquist & Jenkins (2017)"
+    },
+    "ham_protein_hp_yuzde_km": {
+      "min": 16.0,
+      "hedef_min": 16.5,
+      "hedef_maks": 17.0,
+      "maks": 17.5,
+      "rdp_hedef_yuzde_km": 10.0,
+      "rup_hedef_aralik_yuzde_km": [6.0, 7.5],
+      "birim": "% KM",
+      "sert_kisit": true,
+      "klinik_gerekce": "NASEM (2021) Tablo 21-1: Yüksek verimli Holstein laktasyon rasyonlarında %16.0–17.5 HP (%10.0 RDP). Aşırı HP üre sentezi enerji maliyetini, MUN değerini ve idrar N / N2O emisyonlarını artırır.",
+      "kaynak": "NASEM (2021) Table 21-1"
+    },
+    "nel_gunluk_mcal": {
+      "min": 35.49,
+      "hedef_min": 36.0,
+      "hedef_maks": 38.5,
+      "maks": 41.0,
+      "yogunluk_min_mcal_kg_km": 1.58,
+      "yogunluk_maks_mcal_kg_km": 1.80,
+      "birim": "Mcal/gün",
+      "sert_kisit": true,
+      "klinik_gerekce": "650 kg CA ve 30 L/gün (%3.8 yağ, %3.2 gerçek protein) süt veriminin yaşama payı + süt enerjisi gereksinimini negatif enerji dengesi oluşturmadan karşılar.",
+      "kaynak": "NASEM (2021) Ch. 3 & Table 21-1"
+    },
+    "me_gunluk_mcal": {
+      "min": 53.77,
+      "hedef_min": 54.5,
+      "hedef_maks": 58.5,
+      "maks": 62.0,
+      "yogunluk_min_mcal_kg_km": 2.39,
+      "yogunluk_maks_mcal_kg_km": 2.73,
+      "birim": "Mcal/gün",
+      "sert_kisit": true,
+      "klinik_gerekce": "NASEM (2021) NEL_DM = 0.66 × ME_DM ilişkisi üzerinden metabolize edilebilir enerji gereksinimi.",
+      "kaynak": "NASEM (2021) Ch. 3 & Table 21-1"
+    },
+    "kaba_yem_orani_yuzde_km": {
+      "min": 40.0,
+      "hedef_min": 45.0,
+      "hedef_maks": 55.0,
+      "maks": 65.0,
+      "birim": "% KM",
+      "sert_kisit": true,
+      "klinik_gerekce": "Rumen sağlığı, çiğneme aktivitesi ve enterik metan/verim dengesi için optimal kaba:kesif oranı.",
+      "kaynak": "NASEM (2021); klinik ruminant besleme pratiği"
+    }
+  },
+  "sara_asidoz_klinik_esikleri": {
+    "plaizier_2008": {
+      "rumen_ph_esigi": 5.6,
+      "gunluk_sure_saat_esigi": 3.0,
+      "gunluk_sure_dakika_esigi": 180,
+      "tanim": "Rumen pH'sının günde 3 saatten (>180 dk/gün) uzun süre 5.6'nın altında kalması",
+      "kaynak": "Plaizier et al. (2008) Vet. J. 176(1):32-43"
+    },
+    "zebeli_2008_2012": {
+      "rumen_ph_esigi": 5.8,
+      "gunluk_sure_saat_esigi": 5.24,
+      "gunluk_sure_dakika_esigi": 314,
+      "retikuler_ph_esigi": 6.0,
+      "retikuler_sure_saat_esigi": 5.2,
+      "tanim": "Rumen pH < 5.8 süresinin ≥5.24 saat/gün veya retiküler pH < 6.0 süresinin ≥5.2 saat/gün olması",
+      "kaynak": "Zebeli et al. (2008) J. Dairy Sci. 91:2046; Zebeli et al. (2012) J. Dairy Sci. 95:1041"
+    },
+    "ortalama_gunluk_rumen_ph_min": 6.01,
+    "klinik_sonuclar": "Yem tüketiminde düşüş, lif sindirimi baskılanması, süt yağı depresyonu (MFD), ishal, laminitis, karaciğer apsesi, endotoksin/LPS salınımı ve akut faz protein artışı."
+  },
+  "makro_ve_iz_mineral_sinirlari": {
+    "kalsiyum_ca_yuzde_km": {
+      "min": 0.57,
+      "maks": 0.64,
+      "kaynak": "NASEM (2021) Table 21-1"
+    },
+    "fosfor_p_yuzde_km": {
+      "min": 0.35,
+      "maks": 0.39,
+      "kaynak": "NASEM (2021) Table 21-1"
+    },
+    "ca_p_orani": {
+      "min": 1.4,
+      "hedef": 1.6,
+      "maks": 2.2,
+      "kaynak": "NASEM (2021)"
+    },
+    "kukurt_s_yuzde_km": {
+      "hedef": 0.20,
+      "maks_toksisite": 0.40,
+      "not": ">%0.40 S polioensefalomalazi (PEM) riskini artırır.",
+      "kaynak": "NASEM (2021) Table 21-1 & Ch. 7"
+    },
+    "iyot_i_mg_kg_km": {
+      "maks_tolere_edilebilir": 50.0,
+      "not": "Asparagopsis kırmızı deniz yosunu katkısı kullanıldığında iyot toksisitesi ve sütte aşırı iyot birikimini önlemek için kritik kontrol parametresidir.",
+      "kaynak": "NASEM (2021) Ch. 7"
+    }
+  },
+  "hammadde_pratik_ust_sinirlari_kg_km_gun": {
+    "Buğday Samanı": {
+      "maks_kg_km_gun": 2.0,
+      "gerekce": "Aşırı rumen doluluğu ve enerji yoğunluğu seyrelmesi nedeniyle yüksek verimli süt ineğinde sınırlandırılır."
+    },
+    "Buğday Kepeği": {
+      "maks_kg_km_gun": 3.5,
+      "gerekce": "Toplam rasyonun ~%15 KM'si; yüksek fosfor/düşük kalsiyum oranı ve düşük fiziksel etkililik (peNDF) nedeniyle sınırlandırılır (Feedipedia node/727)."
+    },
+    "Pamuk Tohumu Küspesi": {
+      "maks_kg_km_gun": 2.5,
+      "gerekce": "Serbest gossipol toksisitesi riskine karşı pratik veteriner güvenlik sınırı."
+    },
+    "Arpa (Tane)": {
+      "maks_kg_km_gun": 5.0,
+      "gerekce": "Arpa nişastası mısır nişastasına göre rumende daha hızlı yıkımlandığından SARA riskini önlemek için sınırlandırılır."
+    },
+    "Kalsiyum Karbonat (Mermer Tozu)": {
+      "maks_kg_km_gun": 0.25,
+      "gerekce": "Kalsiyum dengeleme amaçlı pratik üst sınır; fazlası yem lezzetini ve iz mineral emilimini düşürür."
+    }
+  }
+}
