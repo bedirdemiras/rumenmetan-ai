@@ -1,7 +1,8 @@
-"""RumenMetan AI v2.4.1 — Minimalist Koyu Biotech SaaS Karar Destek Arayüzü."""
+"""RumenMetan AI v2.5 — Ferah, 2 Sütunlu Koyu Biotech SaaS Karar Destek Arayüzü."""
 
 from __future__ import annotations
 
+import html
 import io
 from typing import Any
 
@@ -27,8 +28,9 @@ from src import (
     optimize_ration,
 )
 
-APP_VERSION = "v2.4.1"
-UNAVAILABLE_TEXT = "Hesaplanamaz (veri/maliyet eksik)"
+APP_VERSION = "v2.5"
+UNAVAILABLE_TEXT = "Hesaplanamaz"
+UNAVAILABLE_DETAIL = "Hesaplanamaz (veri/maliyet eksik)"
 ALPHA_GRID = (0.0, 0.25, 0.5, 0.75, 1.0)
 NAV_VIEWS = (
     "Ana Panel",
@@ -43,7 +45,7 @@ YEAST_CFU_OPTIONS: dict[str, float] = {
     "Ultra Konsantre (5.0×10¹⁰ CFU/g — üst sınır 2.0 g/gün)": 5.0e10,
 }
 
-# Palette tokens
+# Palette tokens (paired with .streamlit/config.toml)
 BG_CANVAS = "#090D16"
 BG_SURFACE = "#0E1525"
 BG_ELEVATED = "#131C31"
@@ -78,9 +80,16 @@ def _inject_biotech_css() -> None:
             border-right: 1px solid {BORDER_SUBTLE};
         }}
         .block-container {{
-            padding-top: 1.25rem;
-            padding-bottom: 2rem;
+            padding: 1.5rem 2.2rem 2.4rem 2.2rem !important;
             max-width: 1440px;
+        }}
+        .rm-spacer {{
+            height: 24px;
+            width: 100%;
+        }}
+        .rm-spacer-sm {{
+            height: 14px;
+            width: 100%;
         }}
         .rm-hero {{
             display: flex;
@@ -91,19 +100,19 @@ def _inject_biotech_css() -> None:
             background: linear-gradient(135deg, {BG_SURFACE} 0%, {BG_ELEVATED} 100%);
             border: 1px solid {BORDER_SUBTLE};
             border-radius: 14px;
-            padding: 1rem 1.25rem;
-            margin-bottom: 1rem;
+            padding: 1.05rem 1.35rem;
+            margin-bottom: 24px;
         }}
         .rm-hero-title {{
             margin: 0;
-            font-size: 1.45rem;
+            font-size: 1.48rem;
             font-weight: 700;
             letter-spacing: -0.02em;
             color: {TEXT_PRIMARY};
         }}
         .rm-hero-sub {{
-            margin: 0.2rem 0 0 0;
-            font-size: 0.86rem;
+            margin: 0.22rem 0 0 0;
+            font-size: 0.85rem;
             color: {TEXT_MUTED};
         }}
         .rm-badges {{
@@ -124,6 +133,7 @@ def _inject_biotech_css() -> None:
             background: {BG_ELEVATED};
             color: {TEXT_PRIMARY};
             font-variant-numeric: tabular-nums;
+            white-space: nowrap;
         }}
         .rm-badge-green {{
             border-color: rgba(34, 197, 94, 0.38);
@@ -145,11 +155,22 @@ def _inject_biotech_css() -> None:
             background: rgba(245, 158, 11, 0.13);
             color: #FCD34D;
         }}
+        div[data-testid="stVerticalBlockBorderWrapper"] {{
+            background-color: {BG_SURFACE};
+            border: 1px solid {BORDER_SUBTLE} !important;
+            border-radius: 14px !important;
+            padding: 18px 20px !important;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.20);
+        }}
         div[data-testid="stMetric"] {{
             background: {BG_SURFACE};
             border: 1px solid {BORDER_SUBTLE};
-            border-radius: 12px;
-            padding: 0.72rem 0.85rem;
+            border-radius: 14px;
+            min-height: 112px;
+            padding: 18px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
             overflow: visible;
         }}
@@ -157,15 +178,15 @@ def _inject_biotech_css() -> None:
         div[data-testid="stMetricLabel"] > div,
         div[data-testid="stMetricLabel"] p {{
             color: {TEXT_MUTED};
-            font-size: 0.78rem !important;
+            font-size: 0.80rem !important;
             line-height: 1.25 !important;
             white-space: normal !important;
             overflow: visible !important;
             text-overflow: unset !important;
         }}
         div[data-testid="stMetricValue"] {{
-            font-size: clamp(1.12rem, 1.48vw, 1.48rem) !important;
-            line-height: 1.25 !important;
+            font-size: clamp(1.30rem, 1.6vw, 1.60rem) !important;
+            line-height: 1.2 !important;
             font-variant-numeric: tabular-nums;
             color: {TEXT_PRIMARY};
             font-weight: 700;
@@ -177,13 +198,13 @@ def _inject_biotech_css() -> None:
             overflow-wrap: anywhere;
         }}
         div[data-testid="stMetricDelta"] > div {{
-            font-size: 0.75rem !important;
+            font-size: 0.78rem !important;
             white-space: normal !important;
             overflow: visible !important;
             text-overflow: unset !important;
         }}
         .rm-brand {{
-            font-size: 1.22rem;
+            font-size: 1.24rem;
             font-weight: 700;
             letter-spacing: -0.02em;
             color: {TEXT_PRIMARY};
@@ -200,14 +221,79 @@ def _inject_biotech_css() -> None:
             color: {TEXT_MUTED};
             margin: 0.9rem 0 0.35rem 0;
         }}
+        .rm-card-title {{
+            font-size: 0.98rem;
+            font-weight: 650;
+            color: {TEXT_PRIMARY};
+            margin: 0 0 0.65rem 0;
+            letter-spacing: -0.01em;
+        }}
+        .rm-status-row {{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 7px 0;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.10);
+            font-size: 0.84rem;
+            font-variant-numeric: tabular-nums;
+        }}
+        .rm-status-row:last-child {{
+            border-bottom: none;
+        }}
+        .rm-status-key {{
+            color: {TEXT_MUTED};
+        }}
+        .rm-status-ok {{ color: #86EFAC; font-weight: 600; }}
+        .rm-status-warn {{ color: #FCD34D; font-weight: 600; }}
+        .rm-status-bad {{ color: #FCA5A5; font-weight: 600; }}
+        .rm-alert-card {{
+            background: {BG_ELEVATED};
+            border: 1px solid {BORDER_SUBTLE};
+            border-left: 3px solid {ACCENT_CYAN};
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #CBD5E1;
+        }}
+        .rm-alert-card:last-child {{
+            margin-bottom: 0;
+        }}
+        .rm-alert-card-danger {{
+            border-left-color: {ACCENT_RED};
+            background: rgba(239, 68, 68, 0.09);
+            border-color: rgba(239, 68, 68, 0.30);
+            color: #FECACA;
+        }}
+        .rm-alert-card-warning {{
+            border-left-color: {ACCENT_AMBER};
+            background: rgba(245, 158, 11, 0.09);
+            border-color: rgba(245, 158, 11, 0.28);
+            color: #FDE68A;
+        }}
+        .rm-alert-card-success {{
+            border-left-color: {ACCENT_GREEN};
+            background: rgba(34, 197, 94, 0.08);
+            border-color: rgba(34, 197, 94, 0.25);
+            color: #BBF7D0;
+        }}
+        .rm-alert-title {{
+            font-weight: 650;
+            color: {TEXT_PRIMARY};
+            margin-bottom: 3px;
+            font-size: 0.86rem;
+        }}
         .rm-callout {{
             background: {BG_SURFACE};
             border: 1px solid {BORDER_SUBTLE};
             border-left: 3px solid {ACCENT_CYAN};
             border-radius: 10px;
-            padding: 0.75rem 0.95rem;
-            margin-bottom: 0.8rem;
+            padding: 14px 16px;
+            margin-bottom: 16px;
             font-size: 0.86rem;
+            line-height: 1.5;
             color: #CBD5E1;
         }}
         .rm-callout-danger {{
@@ -215,6 +301,23 @@ def _inject_biotech_css() -> None:
             background: rgba(239, 68, 68, 0.09);
             border-color: rgba(239, 68, 68, 0.32);
             color: #FECACA;
+        }}
+        .rm-footer {{
+            margin-top: 28px;
+            padding-top: 14px;
+            border-top: 1px solid {BORDER_SUBTLE};
+            font-size: 0.78rem;
+            color: {TEXT_MUTED};
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+        }}
+        .rm-summary-line {{
+            font-size: 0.83rem;
+            color: #CBD5E1;
+            margin-top: 6px;
+            font-variant-numeric: tabular-nums;
         }}
         div[data-testid="stDataFrame"] {{
             border: 1px solid {BORDER_SUBTLE};
@@ -226,7 +329,12 @@ def _inject_biotech_css() -> None:
             border: 1px solid {BORDER_SUBTLE};
             background: {BG_ELEVATED};
             color: {TEXT_PRIMARY};
+            padding: 0.45rem 0.55rem;
             transition: border-color 150ms ease, background 150ms ease;
+        }}
+        .stDownloadButton > button p {{
+            font-size: 0.82rem !important;
+            white-space: nowrap !important;
         }}
         .stButton > button:hover, .stDownloadButton > button:hover {{
             border-color: rgba(34, 197, 94, 0.6);
@@ -238,24 +346,67 @@ def _inject_biotech_css() -> None:
     )
 
 
-def _style_plotly(fig: go.Figure, title: str, height: int = 350) -> go.Figure:
-    fig.update_layout(
-        template="plotly_dark",
-        title=dict(text=title, font=dict(size=14, color=TEXT_PRIMARY), x=0.02, y=0.96, yanchor="top"),
-        paper_bgcolor=BG_SURFACE,
-        plot_bgcolor=BG_SURFACE,
-        font=dict(color="#E2E8F0", size=12),
-        height=height,
-        margin=dict(l=48, r=20, t=68, b=48),
-        legend=dict(
+def _spacer(small: bool = False) -> None:
+    cls = "rm-spacer-sm" if small else "rm-spacer"
+    st.markdown(f'<div class="{cls}"></div>', unsafe_allow_html=True)
+
+
+def _card_title(text: str) -> None:
+    st.markdown(f'<div class="rm-card-title">{html.escape(text)}</div>', unsafe_allow_html=True)
+
+
+def _render_alert_card(title: str, body: str, variant: str = "info") -> None:
+    cls = "rm-alert-card"
+    if variant in ("danger", "warning", "success"):
+        cls = f"{cls} rm-alert-card-{variant}"
+    st.markdown(
+        f'<div class="{cls}"><div class="rm-alert-title">{html.escape(title)}</div>'
+        f'<div>{html.escape(body)}</div></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def _render_footer() -> None:
+    st.markdown(
+        f"""
+        <div class="rm-footer">
+            <span>RumenMetan AI {APP_VERSION} · NASEM (2021) · Niu vd. (2018) · IPCC (2019) Tier 2 · Plaizier &amp; Zebeli SARA</span>
+            <span>Veteriner ve zooteknist karar desteği — laboratuvar ölçümü yerine geçmez.</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def _style_plotly(fig: go.Figure, title: str | None = None, height: int = 360) -> go.Figure:
+    layout_kwargs: dict[str, Any] = {
+        "template": "plotly_dark",
+        "paper_bgcolor": "rgba(0,0,0,0)",
+        "plot_bgcolor": "rgba(0,0,0,0)",
+        "font": dict(color="#E2E8F0", size=12),
+        "height": height,
+        "margin": dict(l=50, r=24, t=58 if title else 36, b=48),
+        "legend": dict(
             orientation="h",
             yanchor="bottom",
             y=1.02,
             xanchor="left",
             x=0.0,
+            font=dict(size=11),
             bgcolor="rgba(0,0,0,0)",
         ),
-    )
+    }
+    if title:
+        layout_kwargs["title"] = dict(
+            text=title,
+            font=dict(size=14, color=TEXT_PRIMARY),
+            x=0.01,
+            y=0.97,
+            yanchor="top",
+        )
+    else:
+        layout_kwargs["title"] = None
+    fig.update_layout(**layout_kwargs)
     fig.update_xaxes(
         gridcolor="rgba(148,163,184,0.10)",
         zerolinecolor="rgba(148,163,184,0.2)",
@@ -424,9 +575,14 @@ def _clamp_state_value(key: str, min_val: float, max_val: float) -> None:
             st.session_state[key] = float(max_val)
 
 
-def _fmt_metric(val: float | None, fmt: str = ".2f", suffix: str = "") -> str:
+def _fmt_metric(
+    val: float | None,
+    fmt: str = ".2f",
+    suffix: str = "",
+    unavailable: str = UNAVAILABLE_DETAIL,
+) -> str:
     if val is None:
-        return UNAVAILABLE_TEXT
+        return unavailable
     return f"{float(val):{fmt}}{suffix}"
 
 
@@ -542,14 +698,14 @@ def _render_hero_header(
     herd_size: int,
 ) -> None:
     mode_badge_cls = "rm-badge-green" if mode == "tr_saha" else "rm-badge-red"
-    mode_text = "TR Ruhsatlı Saha Modu" if mode == "tr_saha" else "Ar-Ge Simülasyon Modu"
+    mode_text = "TR Ruhsatlı Saha" if mode == "tr_saha" else "Ar-Ge Simülasyon"
     st.markdown(
         f"""
         <div class="rm-hero">
             <div>
-                <h1 class="rm-hero-title">{active_view}</h1>
+                <h1 class="rm-hero-title">{html.escape(active_view)}</h1>
                 <p class="rm-hero-sub">
-                    RumenMetan AI · {APP_VERSION} — Rumen Mikrobiyomu Modülasyonu &amp; Metan Azaltma Karar Destek Platformu
+                    RumenMetan AI · {APP_VERSION} — Rumen Mikrobiyomu Modülasyonu &amp; Metan Azaltma Platformu
                 </p>
             </div>
             <div class="rm-badges">
@@ -583,6 +739,8 @@ def _render_download_pair(
     ml_result: dict[str, Any] | None,
     mode: str,
     key_prefix: str,
+    pdf_label: str = "📄 PDF Reçete İndir",
+    csv_label: str = "📥 CSV İndir",
 ) -> None:
     csv_bytes = build_ration_csv_bytes(
         opt_result=opt_result,
@@ -600,24 +758,24 @@ def _render_download_pair(
         ml_result=ml_result,
         mode=mode,
     )
-    d1, d2 = st.columns(2)
+    d1, d2 = st.columns([1.45, 1.0], gap="small")
     with d1:
         st.download_button(
-            label="📥 CSV Rasyon Tablosu İndir (.csv)",
-            data=csv_bytes,
-            file_name=f"rumenmetan_rasyon_{mode}.csv",
-            mime="text/csv",
-            use_container_width=True,
-            key=f"{key_prefix}_csv",
-        )
-    with d2:
-        st.download_button(
-            label="📄 Veteriner Rasyon Reçetesi İndir (.pdf)",
+            label=pdf_label,
             data=pdf_bytes,
             file_name=f"rumenmetan_recete_{mode}.pdf",
             mime="application/pdf",
             use_container_width=True,
             key=f"{key_prefix}_pdf",
+        )
+    with d2:
+        st.download_button(
+            label=csv_label,
+            data=csv_bytes,
+            file_name=f"rumenmetan_rasyon_{mode}.csv",
+            mime="text/csv",
+            use_container_width=True,
+            key=f"{key_prefix}_csv",
         )
 
 
@@ -626,7 +784,8 @@ def _make_pareto_figure(
     current_cost: float,
     current_ch4: float,
     alpha: float,
-    height: int = 350,
+    height: int = 360,
+    show_title: bool = False,
 ) -> go.Figure:
     fig = go.Figure()
     if pareto_pts:
@@ -671,28 +830,26 @@ def _make_pareto_figure(
         for idx, cl in enumerate(clusters):
             lbl_text = "α=" + ", ".join(f"{a:.2f}" for a in cl["alphas"])
             if n_cl == 1:
-                ax, ay, xanchor, yanchor = 0, -22, "center", "bottom"
+                xshift, yshift, xanchor, yanchor = 0, 22, "center", "bottom"
             elif idx == 0:
-                ax, ay, xanchor, yanchor = 14, -10, "left", "bottom"
+                xshift, yshift, xanchor, yanchor = 14, 10, "left", "bottom"
             elif idx == n_cl - 1:
-                ax, ay, xanchor, yanchor = -8, -16, "right", "bottom"
+                xshift, yshift, xanchor, yanchor = -8, 16, "right", "bottom"
             elif idx % 2 == 1:
-                ax, ay, xanchor, yanchor = 14, -14, "left", "bottom"
+                xshift, yshift, xanchor, yanchor = 14, 14, "left", "bottom"
             else:
-                ax, ay, xanchor, yanchor = -14, 16, "right", "top"
+                xshift, yshift, xanchor, yanchor = -14, -16, "right", "top"
             fig.add_annotation(
                 x=cl["x"],
                 y=cl["y"],
                 text=lbl_text,
                 showarrow=False,
-                ax=ax,
-                ay=ay,
-                xshift=ax,
-                yshift=-ay,
+                xshift=xshift,
+                yshift=yshift,
                 xanchor=xanchor,
                 yanchor=yanchor,
                 font=dict(size=11, color="#E2E8F0"),
-                bgcolor="rgba(14, 21, 37, 0.72)",
+                bgcolor="rgba(14, 21, 37, 0.78)",
                 borderpad=2,
             )
 
@@ -723,10 +880,13 @@ def _make_pareto_figure(
     )
     fig.update_xaxes(title_text="Günlük Yem Maliyeti (TL/baş/gün)", automargin=True)
     fig.update_yaxes(title_text="Bazal CH₄ (Niu Eq. 23, g/gün)", automargin=True)
-    fig = _style_plotly(fig, "Maliyet – Bazal Metan Değiş Tokuş Eğrisi (Pareto)", height=height)
+    fig = _style_plotly(
+        fig,
+        title="Maliyet – Metan Değiş Tokuşu" if show_title else None,
+        height=height,
+    )
     fig.update_layout(
-        title=dict(y=0.97, yanchor="top"),
-        margin=dict(l=54, r=24, t=78, b=52),
+        margin=dict(t=72 if show_title else 36, b=48, l=50, r=24),
         legend=dict(
             orientation="h",
             yanchor="bottom",
@@ -740,11 +900,144 @@ def _make_pareto_figure(
     return fig
 
 
+def _make_scorecard_donut(passed_hard: int, total_hard: int, height: int = 210) -> go.Figure:
+    failed_hard = max(0, total_hard - passed_hard)
+    if total_hard <= 0:
+        values = [1]
+        labels = ["Veri yok"]
+        colors = ["#334155"]
+    else:
+        values = [passed_hard, failed_hard]
+        labels = ["Uygun", "İhlal"]
+        colors = [ACCENT_GREEN, ACCENT_RED]
+
+    fig = go.Figure(
+        data=[
+            go.Pie(
+                values=values,
+                labels=labels,
+                hole=0.72,
+                sort=False,
+                direction="clockwise",
+                textinfo="none",
+                hoverinfo="label+value",
+                marker=dict(
+                    colors=colors,
+                    line=dict(color=BG_SURFACE, width=0 if failed_hard == 0 else 2),
+                ),
+            )
+        ]
+    )
+    center_color = TEXT_PRIMARY if failed_hard == 0 else "#FCA5A5"
+    fig.add_annotation(
+        x=0.5,
+        y=0.5,
+        text=(
+            f"<b>{passed_hard}/{total_hard}</b>"
+            f"<br><span style='font-size:12px;color:{TEXT_MUTED}'>Uygun</span>"
+        ),
+        showarrow=False,
+        font=dict(size=24, color=center_color),
+        align="center",
+    )
+    fig.update_layout(
+        template="plotly_dark",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        height=height,
+        margin=dict(t=6, b=6, l=6, r=6),
+        showlegend=False,
+    )
+    return fig
+
+
+def _make_econ_bar_figure(
+    additive_result: dict[str, Any],
+    herd_result: dict[str, Any],
+    height: int = 260,
+    show_title: bool = False,
+) -> go.Figure:
+    add_cost_val = additive_result.get("toplam_katki_maliyeti_tl_gun")
+    econ_labels = ["DMI Yem Etkisi", "Süt Gelir Etkisi"]
+    econ_vals = [
+        float(herd_result["gunluk_dmi_yem_etkisi_bas_tl"]),
+        float(herd_result["gunluk_sut_gelir_kaybi_bas_tl"]),
+    ]
+    if add_cost_val is not None:
+        econ_labels.insert(0, "Katkı Maliyeti")
+        econ_vals.insert(0, float(add_cost_val))
+    if herd_result.get("gunluk_net_ekonomik_maliyet_bas_tl") is not None:
+        econ_labels.append("Net Etki (baş)")
+        econ_vals.append(float(herd_result["gunluk_net_ekonomik_maliyet_bas_tl"]))
+
+    fig = go.Figure(
+        data=[
+            go.Bar(
+                x=econ_labels,
+                y=econ_vals,
+                marker_color=[ACCENT_RED if v > 0 else ACCENT_GREEN for v in econ_vals],
+                text=[f"{v:+.2f}" for v in econ_vals],
+                textposition="outside",
+                cliponaxis=False,
+            )
+        ]
+    )
+    fig.update_yaxes(title_text="TL / baş / gün")
+    fig.update_xaxes(tickangle=0)
+    fig = _style_plotly(
+        fig,
+        title="Günlük Ekonomik Bileşenler (+ Maliyet / - Kazanç)" if show_title else None,
+        height=height,
+    )
+    fig.update_layout(showlegend=False, margin=dict(t=64 if show_title else 34, b=46, l=50, r=20))
+    return fig
+
+
+def _make_microbiome_bar_figure(microbiome_result: dict[str, Any], height: int = 260) -> go.Figure:
+    fg = microbiome_result["fonksiyonel_gruplar"]
+    labels = [
+        "Metanojenik Arkeler",
+        "Selülolitik Bakteriler",
+        "Laktat & Propiyonat",
+        "Protozoa & Proteoliz",
+    ]
+    keys = [
+        "metanojenik_arkeler",
+        "selulolitik_bakteriler",
+        "laktat_kullanicilari_ve_propiyonat",
+        "protozoa_ve_proteoliz_dengesi",
+    ]
+    scores = [float(fg[k]["skor"]) for k in keys]
+    colors = [
+        ACCENT_GREEN if s >= 65 else (ACCENT_CYAN if s >= 45 else ACCENT_AMBER)
+        for s in scores
+    ]
+    fig = go.Figure(
+        data=[
+            go.Bar(
+                x=scores,
+                y=labels,
+                orientation="h",
+                marker_color=colors,
+                text=[f"{s:.0f}/100" for s in scores],
+                textposition="outside",
+                cliponaxis=False,
+            )
+        ]
+    )
+    fig.update_xaxes(range=[0, 118], title_text="Skor (0–100)")
+    fig.update_yaxes(autorange="reversed")
+    fig = _style_plotly(fig, title=None, height=height)
+    fig.update_layout(showlegend=False, margin=dict(t=24, b=44, l=12, r=28))
+    return fig
+
+
 def _make_model_comparison_figure(
     methane: dict[str, Any],
     ml_result: dict[str, Any],
     additive_result: dict[str, Any] | None = None,
-    height: int = 350,
+    height: int = 380,
+    show_title: bool = True,
 ) -> go.Figure:
     iv = ml_result["tahmin_araligi_80_pct"]
     labels = [
@@ -793,13 +1086,15 @@ def _make_model_comparison_figure(
         )
     fig.update_xaxes(tickangle=0, automargin=True)
     fig.update_yaxes(title_text="g CH₄ / baş / gün", range=[0, y_max * 1.18], automargin=True)
-    title = (
-        "Model Karşılaştırması & Katkılı CH₄ Senaryosu"
-        if additive_result is not None
-        else "4 Model Enterik CH₄ Karşılaştırması"
-    )
+    title = None
+    if show_title:
+        title = (
+            "Model Karşılaştırması & Katkılı CH₄ Senaryosu"
+            if additive_result is not None
+            else "4 Model Enterik CH₄ Karşılaştırması"
+        )
     fig = _style_plotly(fig, title, height=height)
-    fig.update_layout(margin=dict(l=54, r=18, t=58, b=66), showlegend=False)
+    fig.update_layout(margin=dict(l=54, r=24, t=58 if show_title else 34, b=64), showlegend=False)
     return fig
 
 
@@ -812,21 +1107,13 @@ def main() -> None:
     constraints = cached_load_constraints()
     selectable_additives = get_selectable_additives(additives_data)
 
-    # Sidebar — 5-view navigation & grouped parameters
+    # Sidebar — minimal visible core + 3 collapsed expanders
     with st.sidebar:
         st.markdown(
             f'<div class="rm-brand">🐄 RumenMetan <span class="rm-brand-accent">AI</span></div>'
-            f'<div style="color:{TEXT_MUTED};font-size:0.78rem;margin-bottom:0.65rem;">'
-            f'Koyu Biotech SaaS · {APP_VERSION}</div>',
+            f'<div style="color:{TEXT_MUTED};font-size:0.78rem;margin-bottom:0.85rem;">'
+            f'Karar Destek · {APP_VERSION}</div>',
             unsafe_allow_html=True,
-        )
-        mode = st.radio(
-            "Çalışma Modu",
-            options=["tr_saha", "arge_simulasyon"],
-            format_func=lambda m: (
-                "TR Ruhsatlı Saha Modu" if m == "tr_saha" else "Ar-Ge Simülasyon Modu"
-            ),
-            key="work_mode",
         )
 
         st.markdown('<div class="rm-section-label">Görünümler</div>', unsafe_allow_html=True)
@@ -837,39 +1124,49 @@ def main() -> None:
             key="active_view",
         )
 
-        st.markdown('<div class="rm-section-label">Hızlı Senaryolar</div>', unsafe_allow_html=True)
-        st.button(
-            "Standart 30 L Holstein (Dengeli)",
-            on_click=_apply_scenario_standard,
-            use_container_width=True,
-        )
-        st.button(
-            "Yüksek Verimli 42 L Sürü (SARA Hassas)",
-            on_click=_apply_scenario_high_yield,
-            use_container_width=True,
-        )
-        st.button(
-            "Ar-Ge Maksimum Metan Azaltımı",
-            on_click=_apply_scenario_rd_max_mitigation,
-            use_container_width=True,
+        st.markdown('<div class="rm-section-label">Çalışma Modu</div>', unsafe_allow_html=True)
+        mode = st.radio(
+            "Çalışma Modu",
+            options=["tr_saha", "arge_simulasyon"],
+            format_func=lambda m: "TR Ruhsatlı Saha" if m == "tr_saha" else "Ar-Ge",
+            label_visibility="collapsed",
+            key="work_mode",
         )
 
-        with st.expander("Hayvan & Çiftlik Parametreleri", expanded=True):
+        st.markdown('<div class="rm-section-label">Ayarlar</div>', unsafe_allow_html=True)
+        with st.expander("Hızlı Senaryolar", expanded=False):
+            st.button(
+                "Standart 30 L Holstein (Dengeli)",
+                on_click=_apply_scenario_standard,
+                use_container_width=True,
+            )
+            st.button(
+                "Yüksek Verimli 42 L Sürü (SARA Hassas)",
+                on_click=_apply_scenario_high_yield,
+                use_container_width=True,
+            )
+            st.button(
+                "Ar-Ge Maksimum Metan Azaltımı",
+                on_click=_apply_scenario_rd_max_mitigation,
+                use_container_width=True,
+            )
+
+        with st.expander("Hayvan & Sürü Profili", expanded=False):
             bw_kg = st.slider("Canlı Ağırlık (kg)", 520.0, 780.0, step=5.0, key="bw_kg")
             milk_L = st.slider("Günlük Süt Verimi (L/gün)", 15.0, 50.0, step=0.5, key="milk_L")
             milk_fat_pct = st.slider("Süt Yağı (%)", 3.0, 4.8, step=0.05, key="milk_fat_pct")
             milk_protein_pct = st.slider("Süt Proteini (%)", 2.8, 4.0, step=0.05, key="milk_protein_pct")
             dim = st.slider("Laktasyon Günü (DIM)", 1, 305, step=1, key="dim")
             herd_size = st.slider("Sürü Büyüklüğü (baş)", 10, 1000, step=10, key="herd_size")
-            milk_price_tl_L = st.number_input(
-                "Çiğ Süt Satış Fiyatı (TL/L)",
-                min_value=1.0,
-                max_value=100.0,
-                step=0.5,
-                key="milk_price_tl_L",
-            )
 
-        with st.expander("Optimizasyon Ayarları", expanded=True):
+        with st.expander("Optimizasyon & Ekonomi", expanded=False):
+            alpha = st.slider(
+                "Maliyet (0) ↔ Metan (1)",
+                0.0,
+                1.0,
+                step=0.05,
+                key="alpha",
+            )
             safety_margin_pct = st.slider(
                 "Güvenlik Payı (%)",
                 0.0,
@@ -878,15 +1175,15 @@ def main() -> None:
                 key="safety_margin_pct",
                 help="NEL, ME, DMI ve HP alt sınırlarını artırır; nişasta üst sınırını daraltır.",
             )
-            alpha = st.slider(
-                "Maliyet (0) ↔ Metan (1)",
-                0.0,
-                1.0,
-                step=0.05,
-                key="alpha",
+            milk_price_tl_L = st.number_input(
+                "Çiğ Süt Satış Fiyatı (TL/L)",
+                min_value=1.0,
+                max_value=100.0,
+                step=0.5,
+                key="milk_price_tl_L",
             )
 
-    # Sanitize additive state before any widgets or calculations
+    # Sanitize additive state before widgets & compute
     available_additive_ids = _sanitize_additive_state(mode, selectable_additives)
 
     profile = AnimalProfile(
@@ -908,7 +1205,7 @@ def main() -> None:
         safety_margin_pct=float(safety_margin_pct),
     )
 
-    # Interactive controls positioned inside view 2 and view 3 before live downstream compute
+    # Interactive controls inside views 3 & 4 before downstream compute
     uploaded_bolus_error: str | None = None
     data_source_label = "Sentetik Demo Telemetri"
     bolus_data = generate_synthetic_bolus_day(scenario=st.session_state["bolus_scenario"], seed=42)
@@ -918,8 +1215,8 @@ def main() -> None:
     sample_interval = float(bolus_data["orneklem_araligi_dk"])
 
     if active_view == "Mikrobiyom & Canlı Bolus":
-        b1, b2, b3 = st.columns([1.0, 1.0, 1.2])
-        with b1:
+        b_left, b_right = st.columns(2, gap="large")
+        with b_left:
             st.selectbox(
                 "Sentetik 24 Saatlik Bolus Senaryosu",
                 options=["saglikli", "sinirda_sara", "siddetli_sara", "isi_stresi"],
@@ -931,7 +1228,6 @@ def main() -> None:
                 }[s],
                 key="bolus_scenario",
             )
-        with b2:
             st.selectbox(
                 "Sensör Konumu",
                 options=["retikuler", "rumen"],
@@ -942,11 +1238,12 @@ def main() -> None:
                 ),
                 key="sensor_location",
             )
-        with b3:
+        with b_right:
             uploaded_csv = st.file_uploader(
                 "Opsiyonel Bolus CSV ('ph' zorunlu, 'temp_c' opsiyonel)",
                 type=["csv"],
             )
+        _spacer(small=True)
         bolus_data = generate_synthetic_bolus_day(
             scenario=st.session_state["bolus_scenario"], seed=42
         )
@@ -990,14 +1287,18 @@ def main() -> None:
 
     additive_selection_error: str | None = None
     additive_compute_error: str | None = None
-    if active_view == "Doğal Katkılar & Ekonomi" and opt_result["feasible"] and opt_result["ration_stats"] is not None:
+    if (
+        active_view == "Doğal Katkılar & Ekonomi"
+        and opt_result["feasible"]
+        and opt_result["ration_stats"] is not None
+    ):
         if mode == "tr_saha":
             st.markdown(
                 """
                 <div class="rm-callout">
                     <strong>Mevzuat Filtresi:</strong> Asparagopsis spp. (kırmızı deniz yosunu)
                     Türkiye/AB/ABD süt sığırı ruhsatına sahip olmadığından TR Ruhsatlı Saha Modunda
-                    seçilemez. İncelemek için sol panelden <strong>Ar-Ge Simülasyon Modu</strong>'na geçiniz.
+                    seçilemez. İncelemek için sol panelden <strong>Ar-Ge</strong> moduna geçiniz.
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -1013,78 +1314,84 @@ def main() -> None:
         )
         additive_selection_error = _validate_additive_selection(selected_raw, selectable_additives)
         if not additive_selection_error and selected_raw:
-            st.markdown('<div class="rm-section-label">Doz &amp; Ürün Ayarları</div>', unsafe_allow_html=True)
-            dose_cols = st.columns(len(selected_raw))
+            _spacer(small=True)
+            dose_cols = st.columns(len(selected_raw), gap="large")
             for col, aid in zip(dose_cols, selected_raw):
                 with col:
-                    info = selectable_additives[aid]
-                    st.markdown(f"**{info['ad_tr']}**")
-                    if aid == "kondanse_tanenler_ct":
-                        st.radio(
-                            "CT Maliyet Referansı",
-                            options=["saf_ozut", "ticari_karisim"],
-                            format_func=lambda x: (
-                                "Saf Özüt (doğrulanmış aktif CT)"
-                                if x == "saf_ozut"
-                                else "Ticari Karışım (ölçeklenemez ref.)"
-                            ),
-                            key="tannin_cost_tier",
-                        )
-                        ct_max = 30.0 if mode == "tr_saha" else 55.0
-                        _clamp_state_value("dose_kondanse_tanenler_ct", 0.0, ct_max)
-                        ct_val = st.slider(
-                            "CT Dozu (g CT / kg KM)",
-                            min_value=0.0,
-                            max_value=ct_max,
-                            step=0.5,
-                            key="dose_kondanse_tanenler_ct",
-                        )
-                        if mode == "arge_simulasyon" and ct_val > 30.0:
-                            st.warning("30.0 g CT/kg KM üzerindeki doz deneysel yüksek doz simülasyonudur.")
-                    elif aid == "asparagopsis_kirmizi_deniz_yosunu":
-                        _clamp_state_value("dose_asparagopsis_kirmizi_deniz_yosunu", 0.0, 25.0)
-                        st.slider(
-                            "Bromoform Dozu (mg CHBr3 / kg KM)",
-                            min_value=0.0,
-                            max_value=25.0,
-                            step=0.1,
-                            key="dose_asparagopsis_kirmizi_deniz_yosunu",
-                        )
-                    elif aid == "esansiyel_yag_karisimlari_eo":
-                        _clamp_state_value("dose_esansiyel_yag_karisimlari_eo", 0.0, 400.0)
-                        st.slider(
-                            "EO Dozu (mg EO / kg KM)",
-                            min_value=0.0,
-                            max_value=400.0,
-                            step=1.0,
-                            key="dose_esansiyel_yag_karisimlari_eo",
-                        )
-                    elif aid == "saccharomyces_cerevisiae_canli_maya":
-                        yeast_label = st.selectbox(
-                            "Canlı Maya Ürün Potensi (CFU/g)",
-                            options=list(YEAST_CFU_OPTIONS.keys()),
-                            key="yeast_cfu_label",
-                        )
-                        yeast_max_g = 1.0e11 / float(YEAST_CFU_OPTIONS[yeast_label])
-                        _clamp_state_value(
-                            "dose_saccharomyces_cerevisiae_canli_maya", 0.0, yeast_max_g
-                        )
-                        st.slider(
-                            f"Canlı Maya Dozu (g/baş/gün, maks {yeast_max_g:.1f} g)",
-                            min_value=0.0,
-                            max_value=float(yeast_max_g),
-                            step=0.1,
-                            key="dose_saccharomyces_cerevisiae_canli_maya",
-                        )
-                    elif aid == "cok_suslu_bakteriyel_probiyotikler_dfm":
-                        _clamp_state_value("dose_cok_suslu_bakteriyel_probiyotikler_dfm_b", 0.0, 50.0)
-                        st.slider(
-                            "DFM Dozu (×10⁹ CFU / baş / gün)",
-                            min_value=0.0,
-                            max_value=50.0,
-                            step=0.5,
-                            key="dose_cok_suslu_bakteriyel_probiyotikler_dfm_b",
-                        )
+                    with st.container(border=True):
+                        info = selectable_additives[aid]
+                        _card_title(str(info["ad_tr"]))
+                        if aid == "kondanse_tanenler_ct":
+                            st.radio(
+                                "CT Maliyet Referansı",
+                                options=["saf_ozut", "ticari_karisim"],
+                                format_func=lambda x: (
+                                    "Saf Özüt (doğrulanmış aktif CT)"
+                                    if x == "saf_ozut"
+                                    else "Ticari Karışım (ölçeklenemez ref.)"
+                                ),
+                                key="tannin_cost_tier",
+                            )
+                            ct_max = 30.0 if mode == "tr_saha" else 55.0
+                            _clamp_state_value("dose_kondanse_tanenler_ct", 0.0, ct_max)
+                            ct_val = st.slider(
+                                "CT Dozu (g CT / kg KM)",
+                                min_value=0.0,
+                                max_value=ct_max,
+                                step=0.5,
+                                key="dose_kondanse_tanenler_ct",
+                            )
+                            if mode == "arge_simulasyon" and ct_val > 30.0:
+                                st.warning(
+                                    "30.0 g CT/kg KM üzerindeki doz deneysel yüksek doz simülasyonudur."
+                                )
+                        elif aid == "asparagopsis_kirmizi_deniz_yosunu":
+                            _clamp_state_value("dose_asparagopsis_kirmizi_deniz_yosunu", 0.0, 25.0)
+                            st.slider(
+                                "Bromoform Dozu (mg CHBr3 / kg KM)",
+                                min_value=0.0,
+                                max_value=25.0,
+                                step=0.1,
+                                key="dose_asparagopsis_kirmizi_deniz_yosunu",
+                            )
+                        elif aid == "esansiyel_yag_karisimlari_eo":
+                            _clamp_state_value("dose_esansiyel_yag_karisimlari_eo", 0.0, 400.0)
+                            st.slider(
+                                "EO Dozu (mg EO / kg KM)",
+                                min_value=0.0,
+                                max_value=400.0,
+                                step=1.0,
+                                key="dose_esansiyel_yag_karisimlari_eo",
+                            )
+                        elif aid == "saccharomyces_cerevisiae_canli_maya":
+                            yeast_label = st.selectbox(
+                                "Canlı Maya Ürün Potensi (CFU/g)",
+                                options=list(YEAST_CFU_OPTIONS.keys()),
+                                key="yeast_cfu_label",
+                            )
+                            yeast_max_g = 1.0e11 / float(YEAST_CFU_OPTIONS[yeast_label])
+                            _clamp_state_value(
+                                "dose_saccharomyces_cerevisiae_canli_maya", 0.0, yeast_max_g
+                            )
+                            st.slider(
+                                f"Canlı Maya Dozu (g/baş/gün, maks {yeast_max_g:.1f} g)",
+                                min_value=0.0,
+                                max_value=float(yeast_max_g),
+                                step=0.1,
+                                key="dose_saccharomyces_cerevisiae_canli_maya",
+                            )
+                        elif aid == "cok_suslu_bakteriyel_probiyotikler_dfm":
+                            _clamp_state_value(
+                                "dose_cok_suslu_bakteriyel_probiyotikler_dfm_b", 0.0, 50.0
+                            )
+                            st.slider(
+                                "DFM Dozu (×10⁹ CFU / baş / gün)",
+                                min_value=0.0,
+                                max_value=50.0,
+                                step=0.5,
+                                key="dose_cok_suslu_bakteriyel_probiyotikler_dfm_b",
+                            )
+            _spacer()
 
     # Downstream live computations (ONLY when feasible=True)
     additive_result: dict[str, Any] | None = None
@@ -1148,7 +1455,7 @@ def main() -> None:
         )
 
     # =========================================================================
-    # GÖRÜNÜM 1 — Ana Panel (Yönetici & Klinik Özet)
+    # GÖRÜNÜM 1 — Ana Panel (Ferah 2 Sütunlu Yerleşim)
     # =========================================================================
     if active_view == "Ana Panel":
         if not opt_result["feasible"] or opt_result["ration_stats"] is None:
@@ -1180,31 +1487,37 @@ def main() -> None:
                 else None
             )
 
-            k1, k2, k3, k4 = st.columns(4)
+            # Row 1 — 4 equal KPI cards
+            k1, k2, k3, k4 = st.columns(4, gap="medium")
             k1.metric(
-                "Günlük CH₄ (Katkılı)",
-                _fmt_metric(ch4_after, ".1f", " g/gün"),
-                delta=f"-{net_red:.2f}% ({base_ch4:.0f} g bazal)" if net_red is not None else "Belirsiz",
+                "Katkılı CH₄",
+                _fmt_metric(ch4_after, ".1f", " g/gün", unavailable=UNAVAILABLE_TEXT),
+                delta=(
+                    f"-{net_red:.2f}% ({base_ch4:.0f} g bazal)"
+                    if net_red is not None
+                    else "Belirsiz"
+                ),
                 delta_color="inverse",
             )
             k2.metric(
-                "Yıllık Sürü CO₂e Azaltımı",
+                "Yıllık CO₂e Azaltımı",
                 _fmt_metric(
                     herd_result["yillik_azaltilan_ton_co2e"] if herd_result else 0.0,
                     ".2f",
                     " ton/yıl",
+                    unavailable=UNAVAILABLE_TEXT,
                 ),
                 delta=f"{herd_size} baş sürü",
                 delta_color="off",
             )
             k3.metric(
-                "Günlük Yem + Katkı Maliyeti",
+                "Günlük Maliyet",
                 f"₺{total_head_cost:.2f} / baş" if total_head_cost is not None else UNAVAILABLE_TEXT,
-                delta=_fmt_metric(stats["maliyet_tl_L_sut"], ".2f", " TL/L yem"),
+                delta=_fmt_metric(stats["maliyet_tl_L_sut"], ".2f", " TL/L yem", unavailable=UNAVAILABLE_TEXT),
                 delta_color="off",
             )
             k4.metric(
-                "Mikrobiyom Sağlık Skoru",
+                "Mikrobiyom Skoru",
                 f"{microbiome_result['mikrobiyom_saglik_skoru_0_100']:.1f} / 100",
                 delta=(
                     f"SARA: {bolus_summary['risk_seviyesi']}"
@@ -1214,81 +1527,212 @@ def main() -> None:
                 delta_color="off",
             )
 
-            g1, g2 = st.columns([1.08, 1.0])
-            with g1:
-                st.plotly_chart(
-                    _make_model_comparison_figure(methane, ml_result, additive_result, height=375),
-                    use_container_width=True,
-                )
-            with g2:
-                st.plotly_chart(
-                    _make_pareto_figure(
-                        pareto_pts, float(stats["maliyet_tl_gun"]), base_ch4, float(alpha), height=375
-                    ),
-                    use_container_width=True,
-                )
+            _spacer()
 
-            b_left, b_right = st.columns([1.35, 1.0])
-            with b_left:
-                st.markdown('<div class="rm-section-label">Optimize TMR Özeti</div>', unsafe_allow_html=True)
-                tmr_df = _build_tmr_dataframe(opt_result, feeds_df)
-                st.dataframe(
-                    tmr_df[["Hammadde", "KM (kg/gün)", "Yaş (kg/gün)", "KM Payı (%)", "Maliyet (TL/gün)"]].style.format(
-                        {
-                            "KM (kg/gün)": "{:.3f}",
-                            "Yaş (kg/gün)": "{:.3f}",
-                            "KM Payı (%)": "{:.1f}",
-                            "Maliyet (TL/gün)": "{:.2f}",
-                        }
-                    ),
-                    use_container_width=True,
-                    hide_index=True,
-                    height=265,
-                )
-            with b_right:
-                st.markdown('<div class="rm-section-label">Klinik &amp; Mevzuat Özeti</div>', unsafe_allow_html=True)
-                sc_ok = bool(scorecard["tum_sert_kisitlar_gecti"])
-                ood_ok = bool(ml_result["egitim_araligi_icinde"])
-                sara_level = (
-                    bolus_summary["risk_seviyesi"] if bolus_summary is not None else "VERİ YOK"
-                )
-                st.markdown(
-                    f"""
-                    <div class="rm-badges" style="margin-bottom:0.75rem;">
-                        <span class="rm-badge {'rm-badge-green' if sc_ok else 'rm-badge-red'}">
-                            Skor Kartı: {'TÜMÜ GEÇTİ' if sc_ok else 'İHLAL VAR'}
-                        </span>
-                        <span class="rm-badge {'rm-badge-green' if ood_ok else 'rm-badge-amber'}">
-                            ML: {'Aralık İçinde' if ood_ok else 'OOD Uyarısı'}
-                        </span>
-                        <span class="rm-badge {'rm-badge-green' if sara_level == 'DUSUK' else ('rm-badge-amber' if sara_level == 'ORTA' else 'rm-badge-red')}">
-                            Bolus SARA: {sara_level}
-                        </span>
-                    </div>
-                    <div class="rm-callout">
-                        <strong>Aktif Katkılar:</strong>
-                        {', '.join(d['ad_tr'] for d in (additive_result or {}).get('katki_detaylari', [])) or 'Seçilmedi'}<br/>
-                        <strong>A:P Oranı (proxy):</strong> {microbiome_result['tahmini_asetat_propiyonat_orani']:.2f} ·
-                        <strong>H₂ Dengesi:</strong> {microbiome_result['h2_yutak_dengesi']}<br/>
-                        <strong>Gerçek Veri ML Doğrulaması:</strong> Hayır (fizik-bilgili surrogate)
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-                if additive_result:
-                    for kw in additive_result["kirmizi_uyarilar"]:
-                        st.error(kw)
-                _render_download_pair(
-                    profile,
-                    opt_result,
-                    feeds_df,
-                    additive_result,
-                    herd_result,
-                    microbiome_result,
-                    ml_result,
-                    mode,
-                    key_prefix="home_dl",
-                )
+            # Row 2 — 2 wide cards: Pareto | Scorecard Donut & Export
+            r2_left, r2_right = st.columns([1.65, 1.0], gap="large")
+            with r2_left:
+                with st.container(border=True):
+                    _card_title("Maliyet – Metan Değiş Tokuşu")
+                    st.plotly_chart(
+                        _make_pareto_figure(
+                            pareto_pts,
+                            float(stats["maliyet_tl_gun"]),
+                            base_ch4,
+                            float(alpha),
+                            height=360,
+                            show_title=False,
+                        ),
+                        use_container_width=True,
+                    )
+            with r2_right:
+                with st.container(border=True):
+                    _card_title("3 Kademeli Skor Kartı & Reçete")
+                    hard_items = scorecard["sert_kisitlar"]
+                    total_hard = len(hard_items)
+                    passed_hard = sum(
+                        1 for v in hard_items.values() if v["durum"] in ("Geçti", "Esnetildi")
+                    )
+                    target_items = scorecard["besleme_hedefleri"]
+                    total_targets = len(target_items)
+                    opt_targets = sum(
+                        1 for v in target_items.values() if v["durum"] == "Optimum"
+                    )
+                    sara = scorecard["klinik_riskler"]["sara_riski"]
+                    cap = scorecard["klinik_riskler"]["ca_p_dengesi"]
+                    ood_ok = bool(ml_result["egitim_araligi_icinde"])
+
+                    st.plotly_chart(
+                        _make_scorecard_donut(passed_hard, total_hard, height=210),
+                        use_container_width=True,
+                    )
+
+                    hard_cls = "rm-status-ok" if passed_hard == total_hard else "rm-status-bad"
+                    tgt_cls = "rm-status-ok" if opt_targets == total_targets else "rm-status-warn"
+                    sara_cls = (
+                        "rm-status-ok"
+                        if sara["seviye"] == "Düşük"
+                        else ("rm-status-warn" if sara["seviye"] == "Orta" else "rm-status-bad")
+                    )
+                    cap_cls = "rm-status-ok" if cap["durum"] == "Dengeli" else "rm-status-warn"
+                    ood_cls = "rm-status-ok" if ood_ok else "rm-status-warn"
+
+                    st.markdown(
+                        f"""
+                        <div style="margin: 6px 0 14px 0;">
+                            <div class="rm-status-row">
+                                <span class="rm-status-key">Sert Kısıtlar</span>
+                                <span class="{hard_cls}">{passed_hard}/{total_hard} Uygun</span>
+                            </div>
+                            <div class="rm-status-row">
+                                <span class="rm-status-key">Besleme Hedefleri</span>
+                                <span class="{tgt_cls}">{opt_targets}/{total_targets} Optimum</span>
+                            </div>
+                            <div class="rm-status-row">
+                                <span class="rm-status-key">Rasyon SARA Ön Tarama</span>
+                                <span class="{sara_cls}">{html.escape(str(sara['seviye']))}</span>
+                            </div>
+                            <div class="rm-status-row">
+                                <span class="rm-status-key">Ca:P Mineral Dengesi</span>
+                                <span class="{cap_cls}">{cap['ca_p_orani']:.2f} ({html.escape(str(cap['durum']))})</span>
+                            </div>
+                            <div class="rm-status-row">
+                                <span class="rm-status-key">Hibrit ML (OOD)</span>
+                                <span class="{ood_cls}">{'Aralık İçinde' if ood_ok else 'OOD Uyarısı'}</span>
+                            </div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+
+                    _render_download_pair(
+                        profile,
+                        opt_result,
+                        feeds_df,
+                        additive_result,
+                        herd_result,
+                        microbiome_result,
+                        ml_result,
+                        mode,
+                        key_prefix="home_dl",
+                        pdf_label="📄 PDF Reçete İndir",
+                        csv_label="📥 CSV İndir",
+                    )
+
+            _spacer()
+
+            # Row 3 — 2 wide cards: Tabbed Econ/Microbiome | Clinical & Regulatory Alerts
+            r3_left, r3_right = st.columns([1.25, 1.0], gap="large")
+            with r3_left:
+                with st.container(border=True):
+                    _card_title("Sürü Ekonomisi ve Mikrobiyom Özeti")
+                    tab_econ, tab_mic = st.tabs(["Sürü Ekonomisi", "Mikrobiyom & SARA (Proxy)"])
+                    with tab_econ:
+                        if additive_result is not None and herd_result is not None:
+                            st.plotly_chart(
+                                _make_econ_bar_figure(
+                                    additive_result, herd_result, height=260, show_title=False
+                                ),
+                                use_container_width=True,
+                            )
+                            net_suru = herd_result.get("gunluk_net_ekonomik_maliyet_suru_tl")
+                            cb_price = herd_result.get("net_basabas_karbon_fiyati_tl_ton_co2e")
+                            st.markdown(
+                                f'<div class="rm-summary-line">'
+                                f'<strong>Net Günlük Sürü:</strong> {_fmt_metric(net_suru, ".2f", " TL/gün", UNAVAILABLE_TEXT)} · '
+                                f'<strong>Başabaş Karbon:</strong> {_fmt_metric(cb_price, ".0f", " TL/tCO₂e", UNAVAILABLE_TEXT)}'
+                                f'</div>',
+                                unsafe_allow_html=True,
+                            )
+                        else:
+                            st.info("Katkı veya sürü ekonomisi hesaplanamadı.")
+                    with tab_mic:
+                        st.plotly_chart(
+                            _make_microbiome_bar_figure(microbiome_result, height=260),
+                            use_container_width=True,
+                        )
+                        sara_lbl = (
+                            bolus_summary["risk_seviyesi"] if bolus_summary is not None else "Veri yok"
+                        )
+                        st.markdown(
+                            f'<div class="rm-summary-line">'
+                            f'<strong>A:P (proxy):</strong> {microbiome_result["tahmini_asetat_propiyonat_orani"]:.2f} · '
+                            f'<strong>H₂:</strong> {html.escape(str(microbiome_result["h2_yutak_dengesi"]))} · '
+                            f'<strong>Bolus SARA:</strong> {html.escape(str(sara_lbl))}'
+                            f'</div>',
+                            unsafe_allow_html=True,
+                        )
+                        st.caption("Mekanistik literatür proxy göstergesidir; 16S rRNA / metagenomik ölçüm değildir.")
+
+            with r3_right:
+                with st.container(border=True):
+                    _card_title("Klinik & Mevzuat Uyarıları")
+                    alerts_rendered = 0
+
+                    # 1) Critical safety/regulatory alerts (e.g. Asparagopsis)
+                    if additive_result and additive_result.get("kirmizi_uyarilar"):
+                        merged_red = " ".join(str(x) for x in additive_result["kirmizi_uyarilar"][:2])
+                        _render_alert_card("Kritik Mevzuat / Güvenlik Uyarısı", merged_red, variant="danger")
+                        alerts_rendered += 1
+
+                    # 2) Active additive / TR regulatory status or warning
+                    active_names = [
+                        d["ad_tr"]
+                        for d in (additive_result or {}).get("katki_detaylari", [])
+                        if (d.get("uygulanan_doz") or 0) > 0
+                    ]
+                    if additive_result and additive_result.get("uyarilar"):
+                        _render_alert_card(
+                            "Aktif Katkı & Doz Notu",
+                            str(additive_result["uyarilar"][0]),
+                            variant="warning",
+                        )
+                    else:
+                        add_label = ", ".join(active_names) if active_names else "Seçilmedi"
+                        mode_note = (
+                            "TR ruhsatlı saha kapsamındadır."
+                            if mode == "tr_saha"
+                            else "Ar-Ge simülasyon modundadır; saha reçetesi değildir."
+                        )
+                        _render_alert_card(
+                            "Katkı & Mevzuat Durumu",
+                            f"Aktif katkı: {add_label}. {mode_note}",
+                            variant="success" if mode == "tr_saha" else "warning",
+                        )
+                    alerts_rendered += 1
+
+                    # 3) Clinical SARA & mineral balance
+                    sara_bolus = (
+                        bolus_summary["risk_seviyesi"] if bolus_summary is not None else "Veri yok"
+                    )
+                    sara_variant = (
+                        "danger"
+                        if sara_bolus == "YUKSEK_SARA" or sara["seviye"] == "Yüksek"
+                        else ("warning" if sara_bolus == "ORTA" or sara["seviye"] == "Orta" else "success")
+                    )
+                    _render_alert_card(
+                        "Klinik SARA & Mineral Özeti",
+                        (
+                            f"Rasyon SARA ön tarama: {sara['seviye']} (puan {sara['sara_risk_puani']}). "
+                            f"Bolus telemetri: {sara_bolus}. Ca:P oranı {cap['ca_p_orani']:.2f} ({cap['durum']})."
+                        ),
+                        variant=sara_variant,
+                    )
+                    alerts_rendered += 1
+
+                    # 4) ML surrogate / OOD notice (keep max 4 cards)
+                    if alerts_rendered < 4:
+                        ml_variant = "info" if ood_ok else "warning"
+                        ood_msg = (
+                            "Girdi değerleri eğitim aralığı içindedir."
+                            if ood_ok
+                            else "Bazı girdiler eğitim aralığı dışındadır (OOD ekstrapolasyon uyarısı)."
+                        )
+                        _render_alert_card(
+                            "Hibrit ML Doğrulama Durumu",
+                            f"{ood_msg} Model sentetik fizik-bilgili surrogate olup gerçek çiftlik doğrulaması henüz yapılmamıştır.",
+                            variant=ml_variant,
+                        )
 
     # =========================================================================
     # GÖRÜNÜM 2 — Rasyon Optimizasyonu
@@ -1308,109 +1752,164 @@ def main() -> None:
             scorecard = opt_result["scorecard"]
             niu_ch4 = float(methane["niu_eu_animal_c"]["ch4_g_day"])
 
-            c1, c2, c3, c4, c5 = st.columns(5)
-            c1.metric("Günlük Yem Maliyeti", f"{stats['maliyet_tl_gun']:.2f} TL/baş")
-            c2.metric("Süt Başına Maliyet", _fmt_metric(stats["maliyet_tl_L_sut"], ".2f", " TL/L"))
-            c3.metric("Bazal CH₄ (Niu Eq. 23)", f"{niu_ch4:.1f} g/gün")
-            c4.metric("Kaba Yem Oranı", f"%{stats['kaba_yem_orani_pct']:.1f}")
-            c5.metric("peNDF > 1.18 mm", f"%{stats['pendf_1_18_pct']:.1f}")
+            c1, c2, c3, c4 = st.columns(4, gap="medium")
+            c1.metric("Günlük Yem", f"₺{stats['maliyet_tl_gun']:.2f} / baş", delta_color="off")
+            c2.metric(
+                "Süt Başına",
+                _fmt_metric(stats["maliyet_tl_L_sut"], ".2f", " TL/L", unavailable=UNAVAILABLE_TEXT),
+                delta_color="off",
+            )
+            c3.metric("Bazal CH₄", f"{niu_ch4:.1f} g/gün", delta="Niu Eq. 23", delta_color="off")
+            c4.metric(
+                "Kaba Yem Oranı",
+                f"%{stats['kaba_yem_orani_pct']:.1f}",
+                delta=f"peNDF>1.18: %{stats['pendf_1_18_pct']:.1f}",
+                delta_color="off",
+            )
 
-            tmr_df = _build_tmr_dataframe(opt_result, feeds_df)
-            col_l, col_r = st.columns([1.15, 1.0])
-            with col_l:
-                fig_tmr = go.Figure()
-                fig_tmr.add_trace(
-                    go.Bar(
-                        name="Yaş Miktar (kg/gün)",
-                        y=tmr_df["Hammadde"],
-                        x=tmr_df["Yaş (kg/gün)"],
-                        orientation="h",
-                        marker_color=ACCENT_GREEN,
-                    )
-                )
-                fig_tmr.add_trace(
-                    go.Bar(
-                        name="KM Miktar (kg/gün)",
-                        y=tmr_df["Hammadde"],
-                        x=tmr_df["KM (kg/gün)"],
-                        orientation="h",
-                        marker_color=ACCENT_CYAN,
-                    )
-                )
-                fig_tmr.update_layout(barmode="group", yaxis={"autorange": "reversed"})
-                fig_tmr.update_xaxes(title_text="kg / baş / gün")
-                st.plotly_chart(
-                    _style_plotly(fig_tmr, "TMR Hammadde Bileşimi (Yaş vs. KM kg)", height=380),
-                    use_container_width=True,
-                )
-            with col_r:
-                st.plotly_chart(
-                    _make_pareto_figure(
-                        pareto_pts, float(stats["maliyet_tl_gun"]), niu_ch4, float(alpha), height=380
+            _spacer()
+
+            with st.container(border=True):
+                _card_title("Hammadde TMR Tablosu")
+                tmr_df = _build_tmr_dataframe(opt_result, feeds_df)
+                st.dataframe(
+                    tmr_df.style.format(
+                        {
+                            "KM (%)": "{:.1f}",
+                            "KM (kg/gün)": "{:.3f}",
+                            "Yaş (kg/gün)": "{:.3f}",
+                            "KM Payı (%)": "{:.1f}",
+                            "Fiyat Yaş (TL/kg)": "{:.2f}",
+                            "Maliyet (TL/gün)": "{:.2f}",
+                        }
                     ),
                     use_container_width=True,
+                    hide_index=True,
                 )
 
-            st.subheader("Hammadde Detay Tablosu")
-            st.dataframe(
-                tmr_df.style.format(
-                    {
-                        "KM (%)": "{:.1f}",
-                        "KM (kg/gün)": "{:.3f}",
-                        "Yaş (kg/gün)": "{:.3f}",
-                        "KM Payı (%)": "{:.1f}",
-                        "Fiyat Yaş (TL/kg)": "{:.2f}",
-                        "Maliyet (TL/gün)": "{:.2f}",
-                    }
-                ),
-                use_container_width=True,
-                hide_index=True,
-            )
+            _spacer()
 
-            st.subheader(
-                f"3 Kademeli Veteriner Skor Kartı "
-                f"(Uygulanan Güvenlik Payı: %{scorecard['uygulanan_guvenlik_payi_pct']:.1f})"
-            )
-            sc1, sc2, sc3 = st.columns([1.1, 1.1, 0.9])
-            with sc1:
-                st.markdown("**1. Sert Kısıtlar**")
-                hard_rows = [
-                    {
-                        "Kısıt": k,
-                        "Değer": round(float(v["deger"]), 3),
-                        "Alt": round(float(v["min"]), 3),
-                        "Üst": round(float(v["maks"]), 3),
-                        "Durum": v["durum"],
-                    }
-                    for k, v in scorecard["sert_kisitlar"].items()
-                ]
-                st.dataframe(pd.DataFrame(hard_rows), use_container_width=True, hide_index=True, height=280)
-            with sc2:
-                st.markdown("**2. Besleme Hedefleri**")
-                target_rows = [
-                    {
-                        "Gösterge": k,
-                        "Değer": round(float(v["deger"]), 3),
-                        "Hedef Min": round(float(v["hedef_min"]), 3),
-                        "Hedef Maks": round(float(v["hedef_maks"]), 3),
-                        "Durum": v["durum"],
-                    }
-                    for k, v in scorecard["besleme_hedefleri"].items()
-                ]
-                st.dataframe(pd.DataFrame(target_rows), use_container_width=True, hide_index=True, height=280)
-            with sc3:
-                st.markdown("**3. Klinik Riskler (Ön Tarama)**")
-                sara = scorecard["klinik_riskler"]["sara_riski"]
-                cap = scorecard["klinik_riskler"]["ca_p_dengesi"]
-                st.metric("SARA Risk Seviyesi", sara["seviye"], delta=f"Puan: {sara['sara_risk_puani']}")
-                st.metric("Ca:P Dengesi", cap["durum"], delta=f"Oran: {cap['ca_p_orani']:.2f}")
-                if sara["tetikleyiciler"]:
-                    for trg in sara["tetikleyiciler"]:
-                        st.caption(f"• {trg}")
-                else:
-                    st.caption("• Rasyon temelli SARA tetikleyicisi saptanmadı.")
-                for cw in cap["uyarilar"]:
-                    st.warning(cw)
+            col_l, col_r = st.columns(2, gap="large")
+            with col_l:
+                with st.container(border=True):
+                    _card_title("TMR Bileşimi (Yaş vs. KM kg)")
+                    fig_tmr = go.Figure()
+                    fig_tmr.add_trace(
+                        go.Bar(
+                            name="Yaş (kg/gün)",
+                            y=tmr_df["Hammadde"],
+                            x=tmr_df["Yaş (kg/gün)"],
+                            orientation="h",
+                            marker_color=ACCENT_GREEN,
+                        )
+                    )
+                    fig_tmr.add_trace(
+                        go.Bar(
+                            name="KM (kg/gün)",
+                            y=tmr_df["Hammadde"],
+                            x=tmr_df["KM (kg/gün)"],
+                            orientation="h",
+                            marker_color=ACCENT_CYAN,
+                        )
+                    )
+                    fig_tmr.update_layout(barmode="group", yaxis={"autorange": "reversed"})
+                    fig_tmr.update_xaxes(title_text="kg / baş / gün")
+                    st.plotly_chart(
+                        _style_plotly(fig_tmr, title=None, height=370),
+                        use_container_width=True,
+                    )
+            with col_r:
+                with st.container(border=True):
+                    _card_title("Maliyet – Metan Değiş Tokuşu")
+                    st.plotly_chart(
+                        _make_pareto_figure(
+                            pareto_pts,
+                            float(stats["maliyet_tl_gun"]),
+                            niu_ch4,
+                            float(alpha),
+                            height=370,
+                            show_title=False,
+                        ),
+                        use_container_width=True,
+                    )
+
+            _spacer()
+
+            with st.container(border=True):
+                _card_title(
+                    f"3 Kademeli Veteriner Skor Kartı "
+                    f"(Uygulanan Güvenlik Payı: %{scorecard['uygulanan_guvenlik_payi_pct']:.1f})"
+                )
+                sc_tab1, sc_tab2, sc_tab3 = st.tabs(
+                    ["1. Sert Kısıtlar", "2. Besleme Hedefleri", "3. Klinik Riskler (Ön Tarama)"]
+                )
+                with sc_tab1:
+                    hard_rows = [
+                        {
+                            "Kısıt": k,
+                            "Değer": round(float(v["deger"]), 3),
+                            "Alt Sınır": round(float(v["min"]), 3),
+                            "Üst Sınır": round(float(v["maks"]), 3),
+                            "Birim": v.get("birim", ""),
+                            "Durum": v["durum"],
+                        }
+                        for k, v in scorecard["sert_kisitlar"].items()
+                    ]
+                    st.dataframe(pd.DataFrame(hard_rows), use_container_width=True, hide_index=True)
+                with sc_tab2:
+                    target_rows = [
+                        {
+                            "Gösterge": k,
+                            "Değer": round(float(v["deger"]), 3),
+                            "Hedef Min": round(float(v["hedef_min"]), 3),
+                            "Hedef Maks": round(float(v["hedef_maks"]), 3),
+                            "Birim": v.get("birim", ""),
+                            "Durum": v["durum"],
+                        }
+                        for k, v in scorecard["besleme_hedefleri"].items()
+                    ]
+                    st.dataframe(pd.DataFrame(target_rows), use_container_width=True, hide_index=True)
+                with sc_tab3:
+                    sara = scorecard["klinik_riskler"]["sara_riski"]
+                    cap = scorecard["klinik_riskler"]["ca_p_dengesi"]
+                    ck1, ck2 = st.columns(2, gap="large")
+                    with ck1:
+                        st.metric(
+                            "SARA Risk Seviyesi",
+                            sara["seviye"],
+                            delta=f"Puan: {sara['sara_risk_puani']}",
+                            delta_color="off",
+                        )
+                        if sara["tetikleyiciler"]:
+                            for trg in sara["tetikleyiciler"]:
+                                st.write(f"• {trg}")
+                        else:
+                            st.write("• Rasyon temelli SARA tetikleyicisi saptanmadı.")
+                    with ck2:
+                        st.metric(
+                            "Ca:P Dengesi",
+                            cap["durum"],
+                            delta=f"Oran: {cap['ca_p_orani']:.2f}",
+                            delta_color="off",
+                        )
+                        for cw in cap["uyarilar"]:
+                            st.warning(cw)
+
+            _spacer(small=True)
+            with st.expander("Bilimsel Notlar ve Metodoloji", expanded=False):
+                st.write(
+                    "- **Optimizasyon Motoru:** `scipy.optimize.linprog` (HiGHS) ile `alpha=0.0` "
+                    "minimum yem maliyeti, `alpha=1.0` minimum bazal enterik metan (Niu Eq. 23 doğrusal yaklaşımı) "
+                    "arasında ağırlıklı Pareto çözümü üretilir."
+                )
+                st.write(
+                    "- **Güvenlik Payı:** Pozitif `%` değeri `NEL`, `ME`, `DMI` ve `HP` alt sınırlarını artırır, "
+                    "nişasta üst sınırını daraltarak sınırda çalışmayı önler; skor kartı aynı dinamik sınırları kullanır."
+                )
+                st.write(
+                    "- **peNDF Notu:** `peNDF > 1.18 mm` ve `peNDF > 8 mm` değerleri Feedipedia / Mertens / Zebeli "
+                    "katsayılarından tahmin edilir; doğrudan Penn State Elek (PSPS) saha ölçümü değildir."
+                )
 
     # =========================================================================
     # GÖRÜNÜM 3 — Doğal Katkılar & Ekonomi
@@ -1424,100 +1923,134 @@ def main() -> None:
             st.error(additive_compute_error)
         elif additive_result is not None and herd_result is not None:
             base_ch4 = float(opt_result["methane"]["niu_eu_animal_c"]["ch4_g_day"])
-            m1, m2, m3, m4 = st.columns(4)
+            m1, m2, m3, m4 = st.columns(4, gap="medium")
             m1.metric(
-                "Katkılı CH₄ (g/baş/gün)",
-                _fmt_metric(additive_result["yeni_ch4_g_day"], ".1f", " g/gün"),
+                "Katkılı CH₄",
+                _fmt_metric(additive_result["yeni_ch4_g_day"], ".1f", " g/gün", unavailable=UNAVAILABLE_TEXT),
                 delta=(
                     f"-{additive_result['net_ch4_azalma_pct']:.2f}%"
                     if additive_result["net_ch4_azalma_pct"] is not None
-                    else None
+                    else "Belirsiz"
                 ),
+                delta_color="inverse",
             )
             m2.metric(
-                "Yıllık Sürü CO₂e Azaltımı",
-                _fmt_metric(herd_result["yillik_azaltilan_ton_co2e"], ".2f", " ton/yıl"),
+                "Yıllık CO₂e",
+                _fmt_metric(herd_result["yillik_azaltilan_ton_co2e"], ".2f", " ton/yıl", unavailable=UNAVAILABLE_TEXT),
+                delta=f"{herd_size} baş",
+                delta_color="off",
             )
             m3.metric(
-                "Günlük Katkı Maliyeti (baş)",
-                _fmt_metric(additive_result["toplam_katki_maliyeti_tl_gun"], ".2f", " TL"),
+                "Katkı Maliyeti",
+                _fmt_metric(additive_result["toplam_katki_maliyeti_tl_gun"], ".2f", " TL/baş", unavailable=UNAVAILABLE_TEXT),
+                delta_color="off",
             )
             m4.metric(
-                "Karbon Başabaş Fiyatı (net)",
-                _fmt_metric(herd_result["net_basabas_karbon_fiyati_tl_ton_co2e"], ".0f", " TL/tCO₂e"),
+                "Başabaş Karbon",
+                _fmt_metric(
+                    herd_result["net_basabas_karbon_fiyati_tl_ton_co2e"],
+                    ".0f",
+                    " TL/tCO₂e",
+                    unavailable=UNAVAILABLE_TEXT,
+                ),
+                delta_color="off",
             )
 
-            e1, e2, e3 = st.columns(3)
+            _spacer(small=True)
+
+            e1, e2, e3 = st.columns(3, gap="medium")
             e1.metric(
-                "Günlük Süt Geliri Etkisi (baş)",
-                _fmt_metric(-float(herd_result["gunluk_sut_gelir_kaybi_bas_tl"]), "+.2f", " TL"),
+                "Süt Gelir Etkisi",
+                _fmt_metric(
+                    -float(herd_result["gunluk_sut_gelir_kaybi_bas_tl"]),
+                    "+.2f",
+                    " TL/baş",
+                    unavailable=UNAVAILABLE_TEXT,
+                ),
+                delta_color="off",
             )
             e2.metric(
-                "Net Günlük Sürü Etkisi",
-                _fmt_metric(herd_result["gunluk_net_ekonomik_maliyet_suru_tl"], ".2f", " TL/sürü"),
+                "DMI Yem Etkisi",
+                _fmt_metric(
+                    herd_result["gunluk_dmi_yem_etkisi_bas_tl"],
+                    "+.2f",
+                    " TL/baş",
+                    unavailable=UNAVAILABLE_TEXT,
+                ),
+                delta_color="off",
             )
             e3.metric(
-                "DMI Kaynaklı Yem Etkisi (baş)",
-                _fmt_metric(herd_result["gunluk_dmi_yem_etkisi_bas_tl"], "+.2f", " TL"),
+                "Net Sürü Etkisi",
+                _fmt_metric(
+                    herd_result["gunluk_net_ekonomik_maliyet_suru_tl"],
+                    ".2f",
+                    " TL/sürü",
+                    unavailable=UNAVAILABLE_TEXT,
+                ),
+                delta_color="off",
             )
 
-            g_left, g_right = st.columns(2)
+            _spacer()
+
+            g_left, g_right = st.columns(2, gap="large")
             with g_left:
-                fig_ch4 = go.Figure(
-                    data=[
-                        go.Bar(
-                            x=["Bazal Rasyon", "Katkılı Senaryo"],
-                            y=[
-                                base_ch4,
-                                float(additive_result["yeni_ch4_g_day"])
-                                if additive_result["yeni_ch4_g_day"] is not None
-                                else 0.0,
-                            ],
-                            marker_color=["#475569", ACCENT_GREEN],
-                        )
-                    ]
-                )
-                fig_ch4.update_yaxes(title_text="g CH₄ / gün")
-                st.plotly_chart(
-                    _style_plotly(fig_ch4, "Bazal vs. Katkılı Günlük Enterik Metan", height=340),
-                    use_container_width=True,
-                )
+                with st.container(border=True):
+                    _card_title("Bazal vs. Katkılı Günlük Enterik Metan")
+                    ch4_after_val = (
+                        float(additive_result["yeni_ch4_g_day"])
+                        if additive_result["yeni_ch4_g_day"] is not None
+                        else 0.0
+                    )
+                    fig_ch4 = go.Figure(
+                        data=[
+                            go.Bar(
+                                x=["Bazal Rasyon", "Katkılı Senaryo"],
+                                y=[base_ch4, ch4_after_val],
+                                marker_color=["#475569", ACCENT_GREEN],
+                                text=[f"{base_ch4:.1f}", f"{ch4_after_val:.1f}"],
+                                textposition="outside",
+                                cliponaxis=False,
+                            )
+                        ]
+                    )
+                    fig_ch4.update_yaxes(title_text="g CH₄ / gün")
+                    st.plotly_chart(
+                        _style_plotly(fig_ch4, title=None, height=360),
+                        use_container_width=True,
+                    )
             with g_right:
-                add_cost_val = additive_result["toplam_katki_maliyeti_tl_gun"]
-                econ_labels = ["DMI Yem Etkisi", "Süt Gelir Kaybı/Kazancı"]
-                econ_vals = [
-                    float(herd_result["gunluk_dmi_yem_etkisi_bas_tl"]),
-                    float(herd_result["gunluk_sut_gelir_kaybi_bas_tl"]),
-                ]
-                if add_cost_val is not None:
-                    econ_labels.insert(0, "Katkı Maliyeti")
-                    econ_vals.insert(0, float(add_cost_val))
-                if herd_result["gunluk_net_ekonomik_maliyet_bas_tl"] is not None:
-                    econ_labels.append("Net Etki (baş)")
-                    econ_vals.append(float(herd_result["gunluk_net_ekonomik_maliyet_bas_tl"]))
-                fig_econ = go.Figure(
-                    data=[
-                        go.Bar(
-                            x=econ_labels,
-                            y=econ_vals,
-                            marker_color=[ACCENT_RED if v > 0 else ACCENT_GREEN for v in econ_vals],
-                        )
-                    ]
-                )
-                fig_econ.update_yaxes(title_text="TL / baş / gün")
-                st.plotly_chart(
-                    _style_plotly(
-                        fig_econ, "Günlük Ekonomik Bileşenler (+ Maliyet / - Kazanç)", height=340
-                    ),
-                    use_container_width=True,
-                )
+                with st.container(border=True):
+                    _card_title("Günlük Ekonomik Bileşenler (+ Maliyet / - Kazanç)")
+                    st.plotly_chart(
+                        _make_econ_bar_figure(additive_result, herd_result, height=360, show_title=False),
+                        use_container_width=True,
+                    )
 
             for kw in additive_result["kirmizi_uyarilar"]:
                 st.error(kw)
+
+            critical_warn_keys = ("ölçekleme yapılmadı", "eksik", "deneysel yüksek doz", "bilinmiyor")
             for uw in additive_result["uyarilar"]:
-                st.warning(uw)
+                if any(k in uw.lower() for k in critical_warn_keys):
+                    st.warning(uw)
             for hw in herd_result.get("uyarilar", []):
-                st.info(hw)
+                if any(k in hw.lower() for k in critical_warn_keys):
+                    st.info(hw)
+
+            _spacer(small=True)
+            with st.expander("Bilimsel Notlar ve Metodoloji", expanded=False):
+                st.write(
+                    "- **Çoklu Katkı Kuralı (Hristov vd. 2025):** Aynı anda en fazla 2 farklı ana gruptan katkı seçilebilir; "
+                    "birleşik etki `1 - ∏(1 - rᵢ)` çarpımsal alt-toplamsal formülüyle hesaplanır."
+                )
+                st.write(
+                    "- **Doz–Yanıt Şeffaflığı:** Meta-analiz alt-orta-üst bandı üzerinden yapılan parçalı doğrusal "
+                    "interpolasyonlar senaryo yaklaşımıdır; tekil klinik doz-cevap eğrisi yerine geçmez."
+                )
+                for uw in additive_result["uyarilar"]:
+                    st.caption(f"• {uw}")
+                for hw in herd_result.get("uyarilar", []):
+                    st.caption(f"• {hw}")
 
     # =========================================================================
     # GÖRÜNÜM 4 — Mikrobiyom & Canlı Bolus
@@ -1531,95 +2064,109 @@ def main() -> None:
                 "ORTA": "🟡 ORTA",
                 "YUKSEK_SARA": "🔴 YÜKSEK SARA",
             }[bolus_summary["risk_seviyesi"]]
-            k1, k2, k3, k4, k5 = st.columns(5)
-            k1.metric("SARA Riski", risk_badge)
+            if bolus_summary["risk_seviyesi"] == "YUKSEK_SARA":
+                st.error(
+                    "Yüksek SARA riski saptandı! Bolus pH eşikleri aşıldı; rasyon peNDF ve nişasta düzeyini "
+                    "ve yemleme yönetimini veteriner hekimle acilen değerlendiriniz."
+                )
+
+            k1, k2, k3, k4 = st.columns(4, gap="medium")
+            k1.metric("SARA Riski", risk_badge, delta_color="off")
             k2.metric(
                 "Plaizier (<5.6)",
                 f"{bolus_summary['ph_istatistikleri']['ph_5_6_alti_dk']:.0f} dk",
                 delta="Uygulanabilir" if bolus_summary["plaizier_2008_uygulanabilir"] else "Retikülerde pasif",
+                delta_color="off",
             )
             k3.metric(
                 "Zebeli (<5.8 / <6.0)",
                 f"{bolus_summary['ph_istatistikleri']['ph_5_8_alti_dk']:.0f} / "
                 f"{bolus_summary['ph_istatistikleri']['ph_6_0_alti_dk']:.0f} dk",
+                delta_color="off",
             )
             if bolus_summary["sicaklik_istatistikleri"] is not None:
                 ts = bolus_summary["sicaklik_istatistikleri"]
-                k4.metric("Su İçme Olayı", f"{ts['su_icme_olayi_sayisi']} kez")
-                k5.metric(
-                    "Fizyolojik Ort. Sıcaklık",
+                k4.metric(
+                    "Sıcaklık & Su İçme",
                     f"{ts['ortalama_fizyolojik_c']:.2f} °C",
-                    delta="Isı Stresi/Ateş!" if ts["isi_stresi_veya_ates_uyarisi"] else "Normal",
+                    delta=(
+                        f"{ts['su_icme_olayi_sayisi']} su içme · "
+                        + ("Ateş/Isı Stresi!" if ts["isi_stresi_veya_ates_uyarisi"] else "Normal")
+                    ),
+                    delta_color="off",
                 )
             else:
-                k4.metric("Su İçme Olayı", "Veri yok")
-                k5.metric("Anomali Sayısı", f"{anomaly_res['anomali_sayisi']}")
+                k4.metric(
+                    "Anomali Sayısı",
+                    f"{anomaly_res['anomali_sayisi']}",
+                    delta="Sıcaklık verisi yok",
+                    delta_color="off",
+                )
 
-            t_hr = [t / 60.0 for t in time_min]
-            anom_idx = anomaly_res["anomali_indeksleri"]
-            fig_bolus = make_subplots(specs=[[{"secondary_y": temp_series is not None}]])
-            fig_bolus.add_trace(
-                go.Scatter(
-                    x=t_hr,
-                    y=ph_series,
-                    mode="lines",
-                    name=f"pH ({data_source_label})",
-                    line=dict(color=ACCENT_CYAN, width=2.2),
-                ),
-                secondary_y=False,
-            )
-            if anom_idx:
-                fig_bolus.add_trace(
-                    go.Scatter(
-                        x=[t_hr[i] for i in anom_idx],
-                        y=[ph_series[i] for i in anom_idx],
-                        mode="markers",
-                        name="Anomaliler",
-                        marker=dict(color=ACCENT_RED, size=8, symbol="x"),
-                    ),
-                    secondary_y=False,
+            _spacer()
+
+            with st.container(border=True):
+                _card_title(
+                    f"24 Saatlik Bolus Telemetrisi & Anomali Tespiti ({anomaly_res['anomali_sayisi']} nokta)"
                 )
-            for thresh, color, label in (
-                (5.6, ACCENT_RED, "5.6 Plaizier"),
-                (5.8, ACCENT_AMBER, "5.8 Zebeli (Rumen)"),
-                (6.0, ACCENT_GREEN, "6.0 Zebeli (Retiküler)"),
-            ):
-                fig_bolus.add_hline(
-                    y=thresh,
-                    line_dash="dash",
-                    line_color=color,
-                    annotation_text=label,
-                    secondary_y=False,
-                )
-            if temp_series is not None:
+                t_hr = [t / 60.0 for t in time_min]
+                anom_idx = anomaly_res["anomali_indeksleri"]
+                fig_bolus = make_subplots(specs=[[{"secondary_y": temp_series is not None}]])
                 fig_bolus.add_trace(
                     go.Scatter(
                         x=t_hr,
-                        y=temp_series,
+                        y=ph_series,
                         mode="lines",
-                        name="Sıcaklık (°C)",
-                        line=dict(color="#FB923C", width=1.4),
-                        opacity=0.72,
+                        name=f"pH ({data_source_label})",
+                        line=dict(color=ACCENT_CYAN, width=2.2),
                     ),
-                    secondary_y=True,
+                    secondary_y=False,
                 )
-                fig_bolus.update_yaxes(title_text="Sıcaklık (°C)", secondary_y=True)
-            fig_bolus.update_yaxes(title_text="pH", secondary_y=False)
-            fig_bolus.update_xaxes(title_text="Saat")
-            st.plotly_chart(
-                _style_plotly(
-                    fig_bolus,
-                    f"24 Saatlik Bolus Telemetrisi & Anomali Tespiti ({anomaly_res['anomali_sayisi']} nokta)",
-                    height=390,
-                ),
-                use_container_width=True,
-            )
-            for bw in bolus_summary["uyarilar"]:
-                st.warning(bw)
-            for act in bolus_summary["klinik_aksiyon_onerileri"]:
-                st.caption(f"• {act}")
+                if anom_idx:
+                    fig_bolus.add_trace(
+                        go.Scatter(
+                            x=[t_hr[i] for i in anom_idx],
+                            y=[ph_series[i] for i in anom_idx],
+                            mode="markers",
+                            name="Anomaliler",
+                            marker=dict(color=ACCENT_RED, size=8, symbol="x"),
+                        ),
+                        secondary_y=False,
+                    )
+                for thresh, color, label in (
+                    (5.6, ACCENT_RED, "5.6 Plaizier"),
+                    (5.8, ACCENT_AMBER, "5.8 Zebeli (Rumen)"),
+                    (6.0, ACCENT_GREEN, "6.0 Zebeli (Retiküler)"),
+                ):
+                    fig_bolus.add_hline(
+                        y=thresh,
+                        line_dash="dash",
+                        line_color=color,
+                        annotation_text=label,
+                        secondary_y=False,
+                    )
+                if temp_series is not None:
+                    fig_bolus.add_trace(
+                        go.Scatter(
+                            x=t_hr,
+                            y=temp_series,
+                            mode="lines",
+                            name="Sıcaklık (°C)",
+                            line=dict(color="#FB923C", width=1.4),
+                            opacity=0.72,
+                        ),
+                        secondary_y=True,
+                    )
+                    fig_bolus.update_yaxes(title_text="Sıcaklık (°C)", secondary_y=True)
+                fig_bolus.update_yaxes(title_text="pH", secondary_y=False)
+                fig_bolus.update_xaxes(title_text="Saat")
+                st.plotly_chart(
+                    _style_plotly(fig_bolus, title=None, height=390),
+                    use_container_width=True,
+                )
 
-        st.divider()
+        _spacer()
+
         st.markdown(
             """
             <div class="rm-callout">
@@ -1634,16 +2181,20 @@ def main() -> None:
             _render_infeasible_notice(opt_result, "Mikrobiyom Modülasyon Paneli")
         else:
             fg = microbiome_result["fonksiyonel_gruplar"]
-            mc1, mc2, mc3 = st.columns(3)
+            mc1, mc2, mc3 = st.columns(3, gap="medium")
             mc1.metric(
-                "Bileşik Mikrobiyom Sağlık Skoru",
+                "Mikrobiyom Skoru",
                 f"{microbiome_result['mikrobiyom_saglik_skoru_0_100']:.1f} / 100",
+                delta_color="off",
             )
             mc2.metric(
-                "Tahmini Asetat:Propiyonat (proxy)",
+                "A:P Oranı (Proxy)",
                 f"{microbiome_result['tahmini_asetat_propiyonat_orani']:.2f}",
+                delta_color="off",
             )
-            mc3.metric("H₂ Yutak Dengesi", microbiome_result["h2_yutak_dengesi"])
+            mc3.metric("H₂ Yutak Dengesi", microbiome_result["h2_yutak_dengesi"], delta_color="off")
+
+            _spacer()
 
             grp_labels = [
                 "Metanojenik Arkeler",
@@ -1658,40 +2209,57 @@ def main() -> None:
                 "protozoa_ve_proteoliz_dengesi",
             ]
             grp_scores = [float(fg[k]["skor"]) for k in grp_keys]
-            r_col, d_col = st.columns([1.0, 1.1])
+            r_col, d_col = st.columns([1.05, 1.0], gap="large")
             with r_col:
-                fig_mic = go.Figure(
-                    data=go.Scatterpolar(
-                        r=grp_scores + [grp_scores[0]],
-                        theta=grp_labels + [grp_labels[0]],
-                        fill="toself",
-                        line_color=ACCENT_GREEN,
-                        fillcolor="rgba(34, 197, 94, 0.22)",
+                with st.container(border=True):
+                    _card_title("4 Fonksiyonel Rumen Grubu (Proxy, 0–100)")
+                    fig_mic = go.Figure(
+                        data=go.Scatterpolar(
+                            r=grp_scores + [grp_scores[0]],
+                            theta=grp_labels + [grp_labels[0]],
+                            fill="toself",
+                            line_color=ACCENT_GREEN,
+                            fillcolor="rgba(34, 197, 94, 0.22)",
+                        )
                     )
-                )
-                fig_mic.update_layout(
-                    polar=dict(
-                        bgcolor=BG_SURFACE,
-                        radialaxis=dict(
-                            visible=True,
-                            range=[0, 100],
-                            gridcolor="rgba(148,163,184,0.18)",
-                        ),
-                        angularaxis=dict(gridcolor="rgba(148,163,184,0.18)"),
+                    fig_mic.update_layout(
+                        polar=dict(
+                            bgcolor="rgba(0,0,0,0)",
+                            radialaxis=dict(
+                                visible=True,
+                                range=[0, 100],
+                                gridcolor="rgba(148,163,184,0.18)",
+                            ),
+                            angularaxis=dict(gridcolor="rgba(148,163,184,0.18)"),
+                        )
                     )
-                )
-                st.plotly_chart(
-                    _style_plotly(fig_mic, "4 Fonksiyonel Rumen Grubu (Proxy, 0–100)", height=360),
-                    use_container_width=True,
-                )
+                    st.plotly_chart(
+                        _style_plotly(fig_mic, title=None, height=360),
+                        use_container_width=True,
+                    )
             with d_col:
-                st.markdown('<div class="rm-section-label">Mekanizma Detayları</div>', unsafe_allow_html=True)
-                for lbl, key in zip(grp_labels, grp_keys):
-                    st.write(
-                        f"**{lbl}** — `{fg[key]['skor']:.1f}/100` · `{fg[key]['yon']}`  \n"
-                        f"<span style='color:{TEXT_MUTED};font-size:0.86rem;'>{fg[key]['mekanizma_notu']}</span>",
-                        unsafe_allow_html=True,
-                    )
+                with st.container(border=True):
+                    _card_title("Mekanizma Detayları")
+                    for lbl, key in zip(grp_labels, grp_keys):
+                        score_val = float(fg[key]["skor"])
+                        variant = (
+                            "success"
+                            if score_val >= 65
+                            else ("info" if score_val >= 45 else "warning")
+                        )
+                        _render_alert_card(
+                            f"{lbl} — {score_val:.1f}/100 ({fg[key]['yon']})",
+                            str(fg[key]["mekanizma_notu"]),
+                            variant=variant,
+                        )
+
+            _spacer(small=True)
+            with st.expander("Bilimsel Notlar ve Metodoloji", expanded=False):
+                if bolus_summary is not None:
+                    for bw in bolus_summary["uyarilar"]:
+                        st.write(f"- **Bolus:** {bw}")
+                    for act in bolus_summary["klinik_aksiyon_onerileri"]:
+                        st.caption(f"• {act}")
                 for vy in microbiome_result["veteriner_yorumlar"]:
                     st.caption(f"• {vy}")
 
@@ -1705,76 +2273,125 @@ def main() -> None:
             methane = opt_result["methane"]
             iv = ml_result["tahmin_araligi_80_pct"]
             mm = ml_result["model_metrikleri"]
-            ml1, ml2, ml3, ml4 = st.columns(4)
-            ml1.metric("Hibrit ML Tahmini", f"{ml_result['ml_ch4_g_gun']:.1f} g/gün")
-            ml2.metric("%80 Kalibre Aralık", f"{iv['alt_g_gun']:.1f} – {iv['ust_g_gun']:.1f} g")
+
+            ml1, ml2, ml3, ml4 = st.columns(4, gap="medium")
+            ml1.metric("Hibrit ML Tahmini", f"{ml_result['ml_ch4_g_gun']:.1f} g/gün", delta_color="off")
+            ml2.metric("%80 Kalibre Aralık", f"{iv['alt_g_gun']:.1f} – {iv['ust_g_gun']:.1f} g", delta_color="off")
             ml3.metric(
-                "Eğitim Aralığı (OOD)",
-                "🟢 Aralık İçinde" if ml_result["egitim_araligi_icinde"] else "🟠 Aralık Dışı (OOD)",
+                "Eğitim Aralığı",
+                "🟢 Aralık İçinde" if ml_result["egitim_araligi_icinde"] else "🟠 OOD Uyarısı",
+                delta_color="off",
             )
             ml4.metric(
-                "Gerçek Veri Doğrulaması",
-                "Hayır (Surrogate)" if not ml_result["gercek_veri_dogrulamasi_yapildi"] else "Evet",
+                "Gerçek Veri Onayı",
+                "Hayır" if not ml_result["gercek_veri_dogrulamasi_yapildi"] else "Evet",
+                delta="Surrogate Model" if not ml_result["gercek_veri_dogrulamasi_yapildi"] else "Doğrulandı",
+                delta_color="off",
             )
 
             for mw in ml_result["uyarilar"]:
                 st.warning(mw)
-            st.markdown(
-                f"""
-                <div class="rm-callout">
-                    {ml_result['veri_kaynagi_notu']}<br/>
-                    <strong>Holdout Test Metrikleri:</strong>
-                    <code>R² = {mm['r2']:.3f}</code> ·
-                    <code>MAE = {mm['mae_g_day']:.2f} g/gün</code> ·
-                    <code>RMSE = {mm['rmse_g_day']:.2f} g/gün</code> ·
-                    <code>RMSPE = %{mm['rmspe_pct']:.2f}</code> ·
-                    <code>%80 Conformal Kapsama = %{mm['kapsama_orani_80_pct']*100:.1f}</code>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
 
-            ml_l, ml_r = st.columns(2)
+            _spacer()
+
+            with st.container(border=True):
+                _card_title("4 Model Enterik CH₄ Karşılaştırması")
+                st.plotly_chart(
+                    _make_model_comparison_figure(methane, ml_result, height=380, show_title=False),
+                    use_container_width=True,
+                )
+
+            _spacer()
+
+            ml_l, ml_r = st.columns([1.25, 1.0], gap="large")
             with ml_l:
-                st.plotly_chart(
-                    _make_model_comparison_figure(methane, ml_result, height=350),
-                    use_container_width=True,
-                )
+                with st.container(border=True):
+                    _card_title("Hibrit ML Özellik Önemi")
+                    imp_df = pd.DataFrame(
+                        list(ml_result["ozellik_onemleri"].items()),
+                        columns=["Özellik", "Önem"],
+                    )
+                    fig_imp = go.Figure(
+                        data=[
+                            go.Bar(
+                                x=imp_df["Önem"],
+                                y=imp_df["Özellik"],
+                                orientation="h",
+                                marker_color=ACCENT_CYAN,
+                            )
+                        ]
+                    )
+                    fig_imp.update_layout(yaxis={"autorange": "reversed"})
+                    fig_imp.update_xaxes(title_text="Göreli Önem")
+                    st.plotly_chart(
+                        _style_plotly(fig_imp, title=None, height=360),
+                        use_container_width=True,
+                    )
             with ml_r:
-                imp_df = pd.DataFrame(
-                    list(ml_result["ozellik_onemleri"].items()),
-                    columns=["Özellik", "Önem"],
+                with st.container(border=True):
+                    _card_title("Model Metrikleri & Reçete Çıktısı")
+                    st.markdown(
+                        f"""
+                        <div style="margin-bottom: 18px;">
+                            <div class="rm-status-row">
+                                <span class="rm-status-key">R² (Holdout Test)</span>
+                                <span class="rm-status-ok">{mm['r2']:.3f}</span>
+                            </div>
+                            <div class="rm-status-row">
+                                <span class="rm-status-key">MAE</span>
+                                <span>{mm['mae_g_day']:.2f} g/gün</span>
+                            </div>
+                            <div class="rm-status-row">
+                                <span class="rm-status-key">RMSE</span>
+                                <span>{mm['rmse_g_day']:.2f} g/gün</span>
+                            </div>
+                            <div class="rm-status-row">
+                                <span class="rm-status-key">RMSPE</span>
+                                <span>%{mm['rmspe_pct']:.2f}</span>
+                            </div>
+                            <div class="rm-status-row">
+                                <span class="rm-status-key">%80 Conformal Kapsama</span>
+                                <span class="rm-status-ok">%{mm['kapsama_orani_80_pct']*100:.1f}</span>
+                            </div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+                    _render_download_pair(
+                        profile,
+                        opt_result,
+                        feeds_df,
+                        additive_result,
+                        herd_result,
+                        microbiome_result,
+                        ml_result,
+                        mode,
+                        key_prefix="export_dl",
+                        pdf_label="📄 PDF Reçete İndir",
+                        csv_label="📥 CSV İndir",
+                    )
+
+            _spacer(small=True)
+            with st.expander("Bilimsel Notlar ve Metodoloji", expanded=False):
+                st.write(f"- **Veri Kaynağı:** {ml_result['veri_kaynagi_notu']}")
+                ipcc = methane["ipcc_2019_tier2"]
+                nasem = methane["nasem_2021_eq14_1a"]
+                niu = methane["niu_eu_animal_c"]
+                st.write(
+                    f"- **Niu (2018) Eq. 23:** {niu['ch4_g_day']:.1f} g/gün "
+                    f"(RMSPE tahmin bandı: ±%{niu.get('rmspe_pct', 14.6):.1f})."
                 )
-                fig_imp = go.Figure(
-                    data=[
-                        go.Bar(
-                            x=imp_df["Önem"],
-                            y=imp_df["Özellik"],
-                            orientation="h",
-                            marker_color=ACCENT_CYAN,
-                        )
-                    ]
+                st.write(
+                    f"- **IPCC (2019) Tier 2:** Seçilen `Ym = %{ipcc['ym_pct']:.1f}` "
+                    f"(`GEI = {opt_result['ration_stats']['gei_mj']:.1f} MJ/gün`, "
+                    f"tahmini `DE/GE = %{opt_result['ration_stats']['de_ge_est_pct']:.1f}`)."
                 )
-                fig_imp.update_layout(yaxis={"autorange": "reversed"})
-                fig_imp.update_xaxes(title_text="Göreli Önem")
-                st.plotly_chart(
-                    _style_plotly(fig_imp, "Hibrit ML Özellik Önemi", height=350),
-                    use_container_width=True,
+                st.write(
+                    f"- **NASEM (2021) Eq. 14-1a:** {nasem['ch4_g_day']:.1f} g/gün "
+                    "(`FA = max(0, EE - 1.0)` tahmini ve `%50` NDF sindirilebilirliği varsayımı)."
                 )
 
-            st.divider()
-            st.subheader("Reçete ve Rapor Dışa Aktarımı")
-            _render_download_pair(
-                profile,
-                opt_result,
-                feeds_df,
-                additive_result,
-                herd_result,
-                microbiome_result,
-                ml_result,
-                mode,
-                key_prefix="export_dl",
-            )
+    _render_footer()
 
 
 if __name__ == "__main__":
